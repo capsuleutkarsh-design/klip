@@ -33,7 +33,7 @@ namespace olive {
 
 #define super Node
 
-const double Track::kTrackHeightDefault = 3.0;
+const double Track::kTrackHeightDefault = 4.0;
 const double Track::kTrackHeightMinimum = 1.5;
 const double Track::kTrackHeightInterval = 0.5;
 

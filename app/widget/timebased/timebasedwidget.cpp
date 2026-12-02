@@ -20,6 +20,9 @@
 
 #include "timebasedwidget.h"
 
+#include <QVariantAnimation>
+#include <cmath>
+
 #include <QInputDialog>
 
 #include "common/autoscroll.h"
@@ -397,12 +400,34 @@ void TimeBasedWidget::SetScale(const double &scale)
 
 void TimeBasedWidget::ZoomIn()
 {
-  SetScaleAndCenterOnPlayhead(GetScale() * 2);
+  AnimateZoom(2.0);
 }
 
 void TimeBasedWidget::ZoomOut()
 {
-  SetScaleAndCenterOnPlayhead(GetScale() * 0.5);
+  AnimateZoom(0.5);
+}
+
+void TimeBasedWidget::AnimateZoom(double factor)
+{
+  if (!zoom_anim_) {
+    zoom_anim_ = new QVariantAnimation(this);
+    zoom_anim_->setDuration(160);
+    zoom_anim_->setEasingCurve(QEasingCurve::OutCubic);
+    zoom_anim_->setStartValue(0.0);
+    zoom_anim_->setEndValue(1.0);
+    // Interpolate in log space so the glide feels even at every zoom level
+    connect(zoom_anim_, &QVariantAnimation::valueChanged, this, [this](const QVariant &t) {
+      SetScaleAndCenterOnPlayhead(zoom_from_ * std::pow(zoom_to_ / zoom_from_, t.toDouble()));
+    });
+  }
+
+  // Repeated presses build on the pending target rather than the mid-glide scale
+  const bool running = zoom_anim_->state() == QAbstractAnimation::Running;
+  zoom_to_ = (running ? zoom_to_ : GetScale()) * factor;
+  zoom_from_ = GetScale();
+  zoom_anim_->stop();
+  zoom_anim_->start();
 }
 
 void TimeBasedWidget::GoToPrevCut()

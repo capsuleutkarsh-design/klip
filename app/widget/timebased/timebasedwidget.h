@@ -21,6 +21,7 @@
 #ifndef TIMEBASEDWIDGET_H
 #define TIMEBASEDWIDGET_H
 
+#include <QVariantAnimation>
 #include <QWidget>
 
 #include "node/output/viewer/viewer.h"
@@ -179,6 +180,11 @@ protected slots:
   virtual void SendCatchUpScrollEvent();
 
 private:
+  void AnimateZoom(double factor);
+  QVariantAnimation *zoom_anim_ = nullptr;
+  double zoom_from_ = 1.0;
+  double zoom_to_ = 1.0;
+
   /**
    * @brief Set either in or out point to the current playhead
    *

@@ -28,6 +28,8 @@
 #include <QPen>
 
 #include "config/config.h"
+#include "node/audio/volume/volume.h"
+#include "node/distort/transform/transformdistortnode.h"
 #include "common/qtutils.h"
 #include "node/project/footage/footage.h"
 #include "panel/panelmanager.h"
@@ -216,8 +218,8 @@ void TimelineView::drawForeground(QPainter *painter, const QRectF &rect)
 
   // Draw selections
   if (selections_ && !selections_->isEmpty()) {
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(QColor(0, 0, 0, 64));
+    painter->setPen(QPen(QColor(255, 255, 255, 220), 2));
+    painter->setBrush(QColor(255, 255, 255, 40));
 
     for (auto it=selections_->cbegin(); it!=selections_->cend(); it++) {
       if (it.key().type() == connected_track_list_->type()) {
@@ -402,6 +404,27 @@ void TimelineView::DrawBlocks(QPainter *painter, bool foreground)
   }
 }
 
+namespace {
+
+// True if the user added effects to this clip (the default Transform/Volume node doesn't count)
+bool ClipHasAddedEffects(ClipBlock *clip)
+{
+  NodeInput in = clip->GetEffectInput();
+  for (int depth = 0; depth < 64 && in.IsValid() && in.IsConnected(); depth++) {
+    Node *n = in.GetConnectedOutput();
+    if ((n->GetFlags() & (Node::kVideoEffect | Node::kAudioEffect))
+        && !dynamic_cast<TransformDistortNode*>(n) && !dynamic_cast<VolumeNode*>(n)) {
+      return true;
+    }
+    in = n->GetEffectInput();
+  }
+  return false;
+}
+
+const qreal kClipRadius = 3.0;
+
+}
+
 void TimelineView::DrawBlock(QPainter *painter, bool foreground, Block *block, qreal block_top, qreal block_height, const rational &in, const rational &out, const rational &media_in)
 {
   if (dynamic_cast<ClipBlock*>(block) || dynamic_cast<TransitionBlock*>(block)) {
@@ -439,9 +462,25 @@ void TimelineView::DrawBlock(QPainter *painter, bool foreground, Block *block, q
         painter->setBrush(Qt::NoBrush);
 
         if (r.width() > MINIMUM_DETAIL_WIDTH) {
-          QString using_label = block->GetLabelOrName();
-
           QRectF text_rect = r.adjusted(text_padding, text_padding, -text_padding, -text_padding);
+
+          // Amber "fx" badge, like Premiere's, on clips that have effects added
+          ClipBlock *badge_clip = dynamic_cast<ClipBlock*>(block);
+          const int badge_w = QtUtils::QFontMetricsWidth(fm, QStringLiteral("fx")) + text_padding * 2;
+          if (badge_clip && text_rect.width() > badge_w * 2 && ClipHasAddedEffects(badge_clip)) {
+            QRectF badge(text_rect.left(), text_rect.top(), badge_w, text_height);
+            painter->setRenderHint(QPainter::Antialiasing);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(QColor(0xF5, 0xB8, 0x3D));
+            painter->drawRoundedRect(badge, 3, 3);
+            painter->setPen(QColor(0x1B, 0x1B, 0x20));
+            painter->drawText(badge, Qt::AlignCenter, QStringLiteral("fx"));
+            painter->setBrush(Qt::NoBrush);
+            painter->setRenderHint(QPainter::Antialiasing, false);
+            text_rect.setLeft(badge.right() + text_padding);
+          }
+
+          QString using_label = fm.elidedText(block->GetLabelOrName(), Qt::ElideRight, qRound(text_rect.width()));
           painter->setPen(block->is_enabled() ? ColorCoding::GetUISelectorColor(block->color()) : Qt::lightGray);
           painter->drawText(text_rect, Qt::AlignLeft | Qt::AlignTop, using_label);
 
@@ -455,19 +494,17 @@ void TimelineView::DrawBlock(QPainter *painter, bool foreground, Block *block, q
           }
         }
 
-        qreal line_bottom = block_top+block_height-1;
-
-        painter->setPen(Qt::white);
-        painter->drawLine(block_left, block_top, block_right, block_top);
-        painter->drawLine(block_left, block_top, block_left, line_bottom);
-
+        // Thin rounded outline in the clip's own darker shade
+        painter->setRenderHint(QPainter::Antialiasing);
         painter->setPen(shadow_color);
-        painter->drawLine(block_left, line_bottom, block_right, line_bottom);
-        painter->drawLine(block_right, line_bottom, block_right, block_top);
+        painter->drawRoundedRect(r.adjusted(0.5, 1.5, -0.5, -1.5), kClipRadius, kClipRadius);
+        painter->setRenderHint(QPainter::Antialiasing, false);
       } else {
         painter->setPen(Qt::NoPen);
         painter->setBrush(block->is_enabled() ? block->brush(block_top, block_top + block_height) : Qt::gray);
-        painter->drawRect(r);
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->drawRoundedRect(r.adjusted(0, 1, 0, -1), kClipRadius, kClipRadius);
+        painter->setRenderHint(QPainter::Antialiasing, false);
 
         if (r.width() > MINIMUM_DETAIL_WIDTH) {
           if (ClipBlock *clip = dynamic_cast<ClipBlock*>(block)) {

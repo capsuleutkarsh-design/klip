@@ -20,6 +20,8 @@
 
 #include "handmovableview.h"
 
+#include <cmath>
+
 #include <QMouseEvent>
 
 #include "config/config.h"
@@ -161,7 +163,7 @@ qreal HandMovableView::GetScrollZoomMultiplier(QWheelEvent *event)
   if (event->inverted()) {
     v = -v;
   }
-  return 1.0 + v;
+  return std::exp(v);
 }
 
 void HandMovableView::wheelEvent(QWheelEvent *event)

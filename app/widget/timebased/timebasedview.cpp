@@ -187,7 +187,7 @@ void TimeBasedView::drawForeground(QPainter *painter, const QRectF &rect)
     painter->drawRect(playhead_rect);
 
     // FIXME: Hardcoded...
-    painter->setPen(PLAYHEAD_COLOR);
+    painter->setPen(QPen(PLAYHEAD_COLOR, 2));
     painter->setBrush(Qt::NoBrush);
     painter->drawLine(QLineF(playhead_rect.topLeft(), playhead_rect.bottomLeft()));
   }
