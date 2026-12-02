@@ -361,9 +361,20 @@ private:
 class TimelineAddDefaultTransitionCommand : public UndoCommand
 {
 public:
-  TimelineAddDefaultTransitionCommand(const QVector<ClipBlock*> &clips, const rational &timebase) :
+  /// Which cut(s) to put the transition on. kAllEdges is the classic "add default transitions".
+  enum Edge {
+    kAllEdges,
+    kInEdge,    // the start of each clip (shared with the previous clip if they touch)
+    kOutEdge    // the end of each clip (shared with the next clip if they touch)
+  };
+
+  /// transition_id overrides the default video/audio transition when not empty
+  TimelineAddDefaultTransitionCommand(const QVector<ClipBlock*> &clips, const rational &timebase,
+                                      const QString &transition_id = QString(), Edge edge = kAllEdges) :
     clips_(clips),
-    timebase_(timebase)
+    timebase_(timebase),
+    transition_id_(transition_id),
+    edge_(edge)
   {}
 
   virtual ~TimelineAddDefaultTransitionCommand() override
@@ -407,6 +418,10 @@ private:
 
   QVector<ClipBlock*> clips_;
   rational timebase_;
+
+  QString transition_id_;
+
+  Edge edge_;
   QVector<UndoCommand*> commands_;
 
   QHash<ClipBlock*, rational> lengths_;

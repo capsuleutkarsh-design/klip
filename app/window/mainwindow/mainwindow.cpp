@@ -86,6 +86,7 @@ MainWindow::MainWindow(QWidget *parent) :
   audio_monitor_panel_ = new AudioMonitorPanel();
   scope_panel_ = new ScopePanel();
   history_panel_ = new HistoryPanel();
+  effects_panel_ = new EffectsPanel();
 
   // HACK: The pixel sampler is closed by default, which signals to Core that
   //       it's no longer visible. However KDDockWidgets doesn't appear to
@@ -153,7 +154,15 @@ void MainWindow::LoadLayout(const MainWindowLayoutInfo &info)
     }
   }
 
-  KDDockWidgets::LayoutSaver().restoreLayout(qUncompress(info.state()));
+  const QByteArray state = qUncompress(info.state());
+  KDDockWidgets::LayoutSaver().restoreLayout(state);
+
+  // Layouts saved before a panel existed don't place it, and KDDockWidgets would leave it floating.
+  // Dock it where the default layout puts it.
+  if (!state.contains(effects_panel_->uniqueName().toUtf8())) {
+    project_panel_->addDockWidgetAsTab(effects_panel_);
+    project_panel_->raise();
+  }
 }
 
 QString TransformNameForSerialization(const QString &unique, int i)
@@ -847,6 +856,7 @@ void MainWindow::SetDefaultLayout()
 
   // Bottom left - project panel
   addDockWidget(project_panel_, KDDockWidgets::Location_OnLeft, tool_panel_);
+  project_panel_->addDockWidgetAsTab(effects_panel_);
   project_panel_->addDockWidgetAsTab(history_panel_);
   project_panel_->raise();
 

@@ -126,6 +126,9 @@ public:
 
   static Node* CreateFromFactoryIndex(const InternalID& id);
 
+  /// One prototype of every node type (for browsing, e.g. the Effects panel). Don't modify them.
+  static const QList<Node*> &GetLibrary() { return library_; }
+
 private:
   static QList<Node*> library_;
 

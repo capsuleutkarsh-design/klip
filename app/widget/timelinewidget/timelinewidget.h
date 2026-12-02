@@ -398,6 +398,8 @@ private slots:
   void ViewDragLeft(QDragLeaveEvent* event);
   void ViewDragDropped(TimelineViewMouseEvent* event);
 
+  void DropEffect(TimelineViewMouseEvent* event);
+
   void AddBlock(Block* block);
   void RemoveBlock(Block *blocks);
 

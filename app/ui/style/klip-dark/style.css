@@ -330,3 +330,18 @@ QStatusBar {
   background: #141418;
   color: #9A9AA6;
 }
+
+/* Panel tab close buttons: Fusion's default icon is dark-on-dark once tabs are restyled */
+QTabBar::close-button {
+  image: url(:/style/klip-dark/close.png);
+  subcontrol-position: right;
+  width: 12px;
+  height: 12px;
+  margin-left: 6px;
+  padding: 1px;
+  border-radius: 3px;
+}
+QTabBar::close-button:hover {
+  image: url(:/style/klip-dark/close-hover.png);
+  background: #E8435F;
+}

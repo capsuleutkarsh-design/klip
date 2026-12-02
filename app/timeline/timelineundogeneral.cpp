@@ -549,6 +549,28 @@ void TimelineRemoveTrackCommand::undo()
 
 void TimelineAddDefaultTransitionCommand::prepare()
 {
+  if (edge_ != kAllEdges) {
+    // A single cut per clip, e.g. a transition dropped on one edge of a clip
+    for (ClipBlock *c : qAsConst(clips_)) {
+      // Like the all-edges case: only where the neighbour is a clip, a gap or nothing, so an
+      // existing transition on that cut is left alone rather than stacked on
+      if (edge_ == kInEdge) {
+        if (ClipBlock *prev = dynamic_cast<ClipBlock*>(c->previous())) {
+          AddTransition(prev, kOutDual);
+        } else if (!c->previous() || dynamic_cast<GapBlock*>(c->previous())) {
+          AddTransition(c, kIn);
+        }
+      } else {
+        if (dynamic_cast<ClipBlock*>(c->next())) {
+          AddTransition(c, kOutDual);
+        } else if (!c->next() || dynamic_cast<GapBlock*>(c->next())) {
+          AddTransition(c, kOut);
+        }
+      }
+    }
+    return;
+  }
+
   for (auto it=clips_.cbegin(); it!=clips_.cend(); it++) {
     ClipBlock *c = *it;
 
@@ -574,7 +596,9 @@ void TimelineAddDefaultTransitionCommand::AddTransition(ClipBlock *c, CreateTran
 {
   if (Track *t = c->track()) {
     Node *p = nullptr;
-    if (t->type() == Track::kVideo) {
+    if (!transition_id_.isEmpty()) {
+      p = NodeFactory::CreateFromID(transition_id_);
+    } else if (t->type() == Track::kVideo) {
       p = NodeFactory::CreateFromID(OLIVE_CONFIG("DefaultVideoTransition").toString());
     } else if (t->type() == Track::kAudio) {
       p = NodeFactory::CreateFromID(OLIVE_CONFIG("DefaultAudioTransition").toString());

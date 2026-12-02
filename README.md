@@ -22,6 +22,10 @@ endorsed by the Olive Team. Its source code is available under the same GPL v3 l
   Wipe, Typewriter, Letters Fade, Letters Slide Up, Letters Pop.
 - **KLIP Dark theme** (new default; Olive Dark/Light still in Preferences): deeper charcoal panels, coral
   accent from the logo, rounded controls, slim scrollbars and splitters, accent tab underline.
+- **Effects panel** (Premiere-style, tab next to Project): every transition and effect in folders
+  (Video Transitions, Video Effects by category, Audio Effects), live search, descriptions on hover.
+  Double-click applies to the selected clips; drag an effect onto a clip, or a transition onto either
+  end of a clip.
 - **Built-in export presets**: YouTube 1080p, YouTube 4K, Vertical 9:16 (Reels / TikTok / Shorts, cropped to
   fill), Square 1:1, ProRes Master, EXR Image Sequence (VFX).
 - New KLIP logo and icons (redraw with `python app/packaging/make_logo.py`).

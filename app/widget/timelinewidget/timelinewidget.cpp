@@ -20,6 +20,8 @@
 
 #include "timelinewidget.h"
 
+#include "widget/effectsbrowser/effectsbrowser.h"
+
 #include <cfloat>
 #include <QSplitter>
 #include <QVBoxLayout>
@@ -1118,12 +1120,22 @@ void TimelineWidget::ViewMouseDoubleClicked(TimelineViewMouseEvent *event)
 
 void TimelineWidget::ViewDragEntered(TimelineViewMouseEvent *event)
 {
+  if (event->GetMimeData()->hasFormat(EffectsBrowser::kMimeType)) {
+    event->accept();
+    return;
+  }
+
   import_tool_->DragEnter(event);
   UpdateViewports();
 }
 
 void TimelineWidget::ViewDragMoved(TimelineViewMouseEvent *event)
 {
+  if (event->GetMimeData()->hasFormat(EffectsBrowser::kMimeType)) {
+    event->accept();
+    return;
+  }
+
   import_tool_->DragMove(event);
   UpdateViewports();
 
@@ -1142,8 +1154,35 @@ void TimelineWidget::ViewDragDropped(TimelineViewMouseEvent *event)
 {
   StopCatchUpScrollTimer();
 
+  if (event->GetMimeData()->hasFormat(EffectsBrowser::kMimeType)) {
+    DropEffect(event);
+    return;
+  }
+
   import_tool_->DragDrop(event);
   UpdateViewports();
+}
+
+void TimelineWidget::DropEffect(TimelineViewMouseEvent *event)
+{
+  // An effect or transition dragged from the Effects panel
+  const QString id = QString::fromUtf8(event->GetMimeData()->data(EffectsBrowser::kMimeType));
+  ClipBlock *clip = dynamic_cast<ClipBlock*>(GetItemAtScenePos(event->GetCoordinates()));
+  if (!clip) {
+    Core::instance()->ShowStatusBarMessage(tr("Drop effects and transitions onto a clip."), 4000);
+    return;
+  }
+  event->accept();
+
+  if (EffectsBrowser::IsTransition(id)) {
+    // On whichever end of the clip the drop was nearer to
+    const rational t = event->GetFrame();
+    const auto edge = (t - clip->in() < clip->out() - t) ? TimelineAddDefaultTransitionCommand::kInEdge
+                                                          : TimelineAddDefaultTransitionCommand::kOutEdge;
+    EffectsBrowser::ApplyTransition(id, {clip}, edge);
+  } else if (EffectsBrowser::ApplyEffect(id, {clip}) == 0) {
+    Core::instance()->ShowStatusBarMessage(tr("That effect doesn't apply to this clip (video effects go on video clips, audio effects on audio clips)."), 4000);
+  }
 }
 
 void TimelineWidget::AddBlock(Block *block)

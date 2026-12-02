@@ -17,6 +17,7 @@
 add_subdirectory(audiomonitor)
 add_subdirectory(curve)
 add_subdirectory(footageviewer)
+add_subdirectory(effects)
 add_subdirectory(history)
 add_subdirectory(multicam)
 add_subdirectory(node)

@@ -21,6 +21,7 @@
 #include "core.h"
 #include "node/block/clip/clip.h"
 #include "node/block/transition/crossdissolve/crossdissolvetransition.h"
+#include "node/factory.h"
 #include "node/math/math/math.h"
 #include "node/math/merge/merge.h"
 #include "node/project.h"
@@ -597,6 +598,50 @@ OLIVE_ADD_TEST(InsertGaps_SingleTrack)
     OLIVE_ASSERT(track->Blocks().at(1) == b);
     OLIVE_ASSERT(track->Blocks().at(2) == c);
   }
+
+  OLIVE_TEST_END;
+}
+
+
+// KLIP: a transition applied to one edge (e.g. dropped from the Effects panel) adds exactly one
+// transition there, and applying it again doesn't stack a second one
+OLIVE_ADD_TEST(TransitionOnSingleEdge)
+{
+  TIMELINE_TEST_START;
+  NodeFactory::Initialize();
+  sequence.set_default_parameters();
+  sequence.add_default_nodes();
+
+  Track *track = sequence.track_list(Track::kVideo)->GetTrackAt(0);
+  ClipBlock *a = new ClipBlock(); a->set_length_and_media_out(4); a->setParent(&project); track->AppendBlock(a);
+  ClipBlock *b = new ClipBlock(); b->set_length_and_media_out(4); b->setParent(&project); track->AppendBlock(b);
+
+  const QString wipe = QStringLiteral("com.klipvideoeditor.transition.wipe");
+  const rational tb = sequence.GetVideoParams().frame_rate_as_time_base();
+  auto count = [&]() { int n = 0; for (Block *x : track->Blocks()) n += bool(dynamic_cast<TransitionBlock*>(x)); return n; };
+
+  // Out edge of A, which touches B: one shared (dual) wipe between them
+  TimelineAddDefaultTransitionCommand between({a}, tb, wipe, TimelineAddDefaultTransitionCommand::kOutEdge);
+  between.redo_now();
+  OLIVE_ASSERT(count() == 1);
+  TransitionBlock *t = dynamic_cast<TransitionBlock*>(a->next());
+  OLIVE_ASSERT(t && t->id() == wipe);
+  OLIVE_ASSERT(t->connected_out_block() == a && t->connected_in_block() == b);
+
+  // Again on the same cut: left alone
+  TimelineAddDefaultTransitionCommand again({a}, tb, wipe, TimelineAddDefaultTransitionCommand::kOutEdge);
+  again.redo_now();
+  OLIVE_ASSERT(count() == 1);
+
+  // In edge of A, at the start of the track: one fade-in
+  TimelineAddDefaultTransitionCommand fade_in({a}, tb, wipe, TimelineAddDefaultTransitionCommand::kInEdge);
+  fade_in.redo_now();
+  OLIVE_ASSERT(count() == 2);
+
+  fade_in.undo_now();
+  again.undo_now();
+  between.undo_now();
+  OLIVE_ASSERT(count() == 0);
 
   OLIVE_TEST_END;
 }
