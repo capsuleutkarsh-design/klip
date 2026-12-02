@@ -621,7 +621,9 @@ void PointerTool::FinishDrag(TimelineViewMouseEvent *event)
         blocks_sliding.append({ghost, b});
       } else if (ghost->GetMode() == Timeline::kMove) {
         blocks_moving.append({ghost, b});
-      } else if (Timeline::IsATrimMode(ghost->GetMode())) {
+      } else if (Timeline::IsATrimMode(ghost->GetMode()) && b) {
+        // A ghost with no block (e.g. the space before time 0) has nothing to trim; trimming it
+        // passed nullptr to BlockTrimCommand and crashed (olive-editor/olive#2261, #2400)
         blocks_trimming.append({ghost, b});
       }
     }

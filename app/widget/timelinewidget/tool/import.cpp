@@ -246,8 +246,14 @@ void ImportTool::FootageToGhosts(rational ghost_start, const DraggedFootageData 
 
     TimelineWorkArea* wk = footage->GetWorkArea();
     if (wk->enabled()) {
-      footage_duration = wk->length();
       ghost_in = wk->in();
+      if (wk->out() == TimelineWorkArea::kResetOut) {
+        // In point but no Out point: run to the end of the footage. wk->length() would be
+        // RATIONAL_MAX - in, giving a broken zero-length clip (olive-editor/olive#2247)
+        footage_duration = footage->GetLength() - ghost_in;
+      } else {
+        footage_duration = wk->length();
+      }
     } else {
       footage_duration = footage->GetLength();
 

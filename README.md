@@ -12,6 +12,11 @@ endorsed by the Olive Team. Its source code is available under the same GPL v3 l
 - Renamed to Prismatte (app name, window title, executable, About box).
 - New Prismatte logo and icons (redraw with `python app/packaging/make_logo.py`).
 - Automatic crash reporting to Olive's servers is disabled.
+- Crash fixes for these Olive issues:
+  [#2261](https://github.com/olive-editor/olive/issues/2261) / [#2400](https://github.com/olive-editor/olive/issues/2400) trimming empty space at the start of a track,
+  [#2233](https://github.com/olive-editor/olive/issues/2233) ripple-deleting clips with crossfades,
+  [#2349](https://github.com/olive-editor/olive/issues/2349) negative clip speed,
+  [#2247](https://github.com/olive-editor/olive/issues/2247) dropping a clip with an In point but no Out point.
 
 ## Building on Windows
 Run `build.bat` from the parent folder (needs Visual Studio 2022, CMake, Ninja and Olive's prebuilt

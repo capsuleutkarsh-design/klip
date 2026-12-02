@@ -537,6 +537,11 @@ void TimelineWidget::DeleteSelected(bool ripple)
     TimelineRippleDeleteGapsAtRegionsCommand::RangeList range_list;
 
     foreach (Block* b, selected_list) {
+      // Transitions were already removed above (their neighbours now cover that space), so they
+      // have no track; passing a null track crashed the ripple (olive-editor/olive#2233)
+      if (!b->track()) {
+        continue;
+      }
       range_list.append({b->track(), b->range()});
       new_playhead = qMin(new_playhead, b->in());
     }
@@ -719,14 +724,22 @@ void TimelineWidget::DeleteInToOut(bool ripple)
     return;
   }
 
+  // An unset Out point is RATIONAL_MAX; clamp to the sequence end so lifting doesn't insert a
+  // practically infinite gap (same root cause as olive-editor/olive#2247)
+  const rational in = GetConnectedNode()->GetWorkArea()->in();
+  const rational out = qMin(GetConnectedNode()->GetWorkArea()->out(), GetConnectedNode()->GetLength());
+  if (out <= in) {
+    return;
+  }
+
   MultiUndoCommand* command = new MultiUndoCommand();
 
   if (ripple) {
 
     command->add_child(new TimelineRippleRemoveAreaCommand(
                          sequence(),
-                         GetConnectedNode()->GetWorkArea()->in(),
-                         GetConnectedNode()->GetWorkArea()->out()));
+                         in,
+                         out));
 
   } else {
     QVector<Track*> unlocked_tracks = sequence()->GetUnlockedTracks();
@@ -734,7 +747,7 @@ void TimelineWidget::DeleteInToOut(bool ripple)
     foreach (Track* track, unlocked_tracks) {
       GapBlock* gap = new GapBlock();
 
-      gap->set_length_and_media_out(GetConnectedNode()->GetWorkArea()->length());
+      gap->set_length_and_media_out(out - in);
 
       command->add_child(new NodeAddCommand(static_cast<Project*>(track->parent()),
                                             gap));
@@ -742,7 +755,7 @@ void TimelineWidget::DeleteInToOut(bool ripple)
       command->add_child(new TrackPlaceBlockCommand(sequence()->track_list(track->type()),
                                                     track->Index(),
                                                     gap,
-                                                    GetConnectedNode()->GetWorkArea()->in()));
+                                                    in));
     }
   }
 

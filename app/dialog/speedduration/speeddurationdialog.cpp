@@ -54,6 +54,9 @@ SpeedDurationDialog::SpeedDurationDialog(const QVector<ClipBlock *> &clips, cons
 
     speed_slider_ = new FloatSlider();
     speed_slider_->SetDisplayType(FloatSlider::kPercentage);
+    // Negative speed crashes playback (olive-editor/olive#2349); use the Reverse box instead.
+    // Matches the min already set on ClipBlock::kSpeedInput.
+    speed_slider_->SetMinimum(0.0);
     connect(speed_slider_, &FloatSlider::ValueChanged, this, &SpeedDurationDialog::SpeedChanged);
     speed_layout->addWidget(speed_slider_, row, 1);
 
@@ -64,6 +67,8 @@ SpeedDurationDialog::SpeedDurationDialog(const QVector<ClipBlock *> &clips, cons
     dur_slider_ = new RationalSlider();
     dur_slider_->SetTimebase(timebase);
     dur_slider_->SetDisplayType(RationalSlider::kTime);
+    // At least one frame: zero/negative duration would give infinite/negative speed when linked
+    dur_slider_->SetMinimum(timebase);
     connect(dur_slider_, &RationalSlider::ValueChanged, this, &SpeedDurationDialog::DurationChanged);
     speed_layout->addWidget(dur_slider_, row, 1);
 
