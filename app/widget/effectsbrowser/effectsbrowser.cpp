@@ -112,14 +112,29 @@ void EffectsBrowser::Retranslate()
   tree_->setToolTip(tr("Double-click to apply to the selected clips, or drag onto the timeline"));
 }
 
-bool EffectsBrowser::IsTransition(const QString &id)
+const Node *EffectsBrowser::FindInLibrary(const QString &id)
 {
   for (Node *n : NodeFactory::GetLibrary()) {
     if (n->id() == id) {
-      return n->Category().contains(Node::kCategoryTransition);
+      return n;
     }
   }
-  return false;
+  return nullptr;
+}
+
+bool EffectsBrowser::IsTransition(const QString &id)
+{
+  const Node *n = FindInLibrary(id);
+  return n && n->Category().contains(Node::kCategoryTransition);
+}
+
+bool EffectsBrowser::EffectFitsClip(const QString &id, ClipBlock *clip)
+{
+  const Node *n = FindInLibrary(id);
+  Track *track = clip ? clip->track() : nullptr;
+  return n && track
+      && ((track->type() == Track::kVideo && (n->GetFlags() & Node::kVideoEffect))
+          || (track->type() == Track::kAudio && (n->GetFlags() & Node::kAudioEffect)));
 }
 
 void EffectsBrowser::Populate()
@@ -238,15 +253,8 @@ int EffectsBrowser::ApplyEffect(const QString &id, const QVector<ClipBlock*> &cl
   QString name;
 
   for (ClipBlock *clip : clips) {
-    Track *track = clip->track();
-    Node *n = track ? NodeFactory::CreateFromID(id) : nullptr;
+    Node *n = EffectFitsClip(id, clip) ? NodeFactory::CreateFromID(id) : nullptr;
     if (!n) {
-      continue;
-    }
-    const bool fits = (track->type() == Track::kVideo && (n->GetFlags() & Node::kVideoEffect))
-                   || (track->type() == Track::kAudio && (n->GetFlags() & Node::kAudioEffect));
-    if (!fits) {
-      delete n;
       continue;
     }
     name = n->Name();

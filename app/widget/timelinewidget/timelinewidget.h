@@ -36,6 +36,7 @@
 #include "widget/timelinewidget/timelinewidgetselections.h"
 #include "widget/timelinewidget/tool/import.h"
 #include "widget/timelinewidget/tool/tool.h"
+#include "timeline/timelineundogeneral.h"
 
 namespace olive {
 
@@ -158,6 +159,8 @@ public:
 
   void SetViewBeamCursor(const TimelineCoordinate& coord);
   void SetViewTransitionOverlay(ClipBlock *out, ClipBlock *in);
+
+  void SetViewEffectDropTarget(ClipBlock *clip);
 
   const QVector<TimelineViewGhostItem*>& GetGhostItems() const
   {
@@ -398,7 +401,23 @@ private slots:
   void ViewDragLeft(QDragLeaveEvent* event);
   void ViewDragDropped(TimelineViewMouseEvent* event);
 
+private:
+  /// What dropping an Effects-panel item here would do; also drives the drag highlight
+  struct EffectDrop {
+    QString id;
+    QString name;
+    ClipBlock *clip = nullptr;   // target clip, null if the drop isn't valid here
+    bool transition = false;
+    TimelineAddDefaultTransitionCommand::Edge edge = TimelineAddDefaultTransitionCommand::kAllEdges;
+    ClipBlock *overlay_out = nullptr;   // for the transition preview
+    ClipBlock *overlay_in = nullptr;
+  };
+  EffectDrop ResolveEffectDrop(TimelineViewMouseEvent* event);
+  void ShowEffectDropPreview(TimelineViewMouseEvent* event);
+  void ClearEffectDropPreview();
   void DropEffect(TimelineViewMouseEvent* event);
+
+private slots:
 
   void AddBlock(Block* block);
   void RemoveBlock(Block *blocks);

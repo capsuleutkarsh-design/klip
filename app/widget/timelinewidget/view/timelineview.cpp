@@ -46,7 +46,8 @@ TimelineView::TimelineView(Qt::Alignment vertical_alignment, QWidget *parent) :
   show_beam_cursor_(false),
   connected_track_list_(nullptr),
   transition_overlay_out_(nullptr),
-  transition_overlay_in_(nullptr)
+  transition_overlay_in_(nullptr),
+  effect_drop_target_(nullptr)
 {
   Q_ASSERT(vertical_alignment == Qt::AlignTop || vertical_alignment == Qt::AlignBottom);
   setAlignment(Qt::AlignLeft | vertical_alignment);
@@ -637,10 +638,21 @@ void TimelineView::DrawBlock(QPainter *painter, bool foreground, Block *block, q
               transition_overlay_rect.setRight(transition_overlay_rect.left() + transition_overlay_width);
             }
 
-            painter->setPen(Qt::NoPen);
-            painter->setBrush(QColor(0, 0, 0, 64));
+            // Theme highlight (coral in KLIP Dark) so it reads as "this is where it goes"
+            QColor hl = palette().highlight().color();
+            painter->setPen(QPen(hl, 2));
+            hl.setAlpha(110);
+            painter->setBrush(hl);
 
-            painter->drawRect(transition_overlay_rect);
+            painter->drawRect(transition_overlay_rect.adjusted(1, 1, -1, -1));
+          }
+
+          if (block == effect_drop_target_) {
+            QColor hl = palette().highlight().color();
+            painter->setPen(QPen(hl, 3));
+            hl.setAlpha(60);
+            painter->setBrush(hl);
+            painter->drawRect(r.adjusted(1.5, 1.5, -1.5, -1.5));
           }
         }
       }
@@ -816,6 +828,18 @@ void TimelineView::SetTransitionOverlay(ClipBlock *out, ClipBlock *in)
       transition_overlay_in_ = nullptr;
     }
 
+    viewport()->update();
+  }
+}
+
+void TimelineView::SetEffectDropTarget(ClipBlock *clip)
+{
+  if (clip && clip->track() && clip->track()->type() != connected_track_list_->type()) {
+    clip = nullptr;
+  }
+
+  if (effect_drop_target_ != clip) {
+    effect_drop_target_ = clip;
     viewport()->update();
   }
 }

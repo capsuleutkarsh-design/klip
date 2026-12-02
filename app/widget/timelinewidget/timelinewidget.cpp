@@ -20,6 +20,7 @@
 
 #include "timelinewidget.h"
 
+#include "node/factory.h"
 #include "widget/effectsbrowser/effectsbrowser.h"
 
 #include <cfloat>
@@ -1121,6 +1122,9 @@ void TimelineWidget::ViewMouseDoubleClicked(TimelineViewMouseEvent *event)
 void TimelineWidget::ViewDragEntered(TimelineViewMouseEvent *event)
 {
   if (event->GetMimeData()->hasFormat(EffectsBrowser::kMimeType)) {
+    // Always accept the enter (Qt drops the whole drag otherwise, e.g. when it enters over empty
+    // track space); each move then decides whether the spot under the cursor is valid
+    ShowEffectDropPreview(event);
     event->accept();
     return;
   }
@@ -1132,7 +1136,7 @@ void TimelineWidget::ViewDragEntered(TimelineViewMouseEvent *event)
 void TimelineWidget::ViewDragMoved(TimelineViewMouseEvent *event)
 {
   if (event->GetMimeData()->hasFormat(EffectsBrowser::kMimeType)) {
-    event->accept();
+    ShowEffectDropPreview(event);
     return;
   }
 
@@ -1145,6 +1149,7 @@ void TimelineWidget::ViewDragMoved(TimelineViewMouseEvent *event)
 void TimelineWidget::ViewDragLeft(QDragLeaveEvent *event)
 {
   StopCatchUpScrollTimer();
+  ClearEffectDropPreview();
 
   import_tool_->DragLeave(event);
   UpdateViewports();
@@ -1163,25 +1168,109 @@ void TimelineWidget::ViewDragDropped(TimelineViewMouseEvent *event)
   UpdateViewports();
 }
 
-void TimelineWidget::DropEffect(TimelineViewMouseEvent *event)
+TimelineWidget::EffectDrop TimelineWidget::ResolveEffectDrop(TimelineViewMouseEvent *event)
 {
-  // An effect or transition dragged from the Effects panel
-  const QString id = QString::fromUtf8(event->GetMimeData()->data(EffectsBrowser::kMimeType));
+  EffectDrop d;
+  d.id = QString::fromUtf8(event->GetMimeData()->data(EffectsBrowser::kMimeType));
+  d.name = NodeFactory::GetNameFromID(d.id);
+  d.transition = EffectsBrowser::IsTransition(d.id);
+
   ClipBlock *clip = dynamic_cast<ClipBlock*>(GetItemAtScenePos(event->GetCoordinates()));
   if (!clip) {
-    Core::instance()->ShowStatusBarMessage(tr("Drop effects and transitions onto a clip."), 4000);
+    return d;
+  }
+
+  if (!d.transition) {
+    if (EffectsBrowser::EffectFitsClip(d.id, clip)) {
+      d.clip = clip;
+    }
+    return d;
+  }
+
+  // Transitions go on the clip end nearer the cursor, shared with a touching neighbour clip.
+  // A cut that already has a transition isn't a valid target (it would be skipped).
+  const rational t = event->GetFrame();
+  if (t - clip->in() < clip->out() - t) {
+    d.edge = TimelineAddDefaultTransitionCommand::kInEdge;
+    if (ClipBlock *prev = dynamic_cast<ClipBlock*>(clip->previous())) {
+      d.overlay_out = prev;
+      d.overlay_in = clip;
+    } else if (!clip->previous() || dynamic_cast<GapBlock*>(clip->previous())) {
+      d.overlay_in = clip;
+    } else {
+      return d;
+    }
+  } else {
+    d.edge = TimelineAddDefaultTransitionCommand::kOutEdge;
+    if (ClipBlock *next = dynamic_cast<ClipBlock*>(clip->next())) {
+      d.overlay_out = clip;
+      d.overlay_in = next;
+    } else if (!clip->next() || dynamic_cast<GapBlock*>(clip->next())) {
+      d.overlay_out = clip;
+    } else {
+      return d;
+    }
+  }
+  d.clip = clip;
+  return d;
+}
+
+void TimelineWidget::ShowEffectDropPreview(TimelineViewMouseEvent *event)
+{
+  const EffectDrop d = ResolveEffectDrop(event);
+
+  if (!d.clip) {
+    // Not a valid spot: no highlight, and the cursor shows "not allowed"
+    ClearEffectDropPreview();
+    event->ignore();
+    return;
+  }
+
+  event->accept();
+  if (d.transition) {
+    SetViewEffectDropTarget(nullptr);
+    SetViewTransitionOverlay(d.overlay_out, d.overlay_in);
+    Core::instance()->ShowStatusBarMessage((d.overlay_out && d.overlay_in)
+        ? tr("Drop to add \"%1\" between these clips").arg(d.name)
+        : (d.edge == TimelineAddDefaultTransitionCommand::kInEdge
+           ? tr("Drop to add \"%1\" at the start of this clip").arg(d.name)
+           : tr("Drop to add \"%1\" at the end of this clip").arg(d.name)));
+  } else {
+    SetViewTransitionOverlay(nullptr, nullptr);
+    SetViewEffectDropTarget(d.clip);
+    Core::instance()->ShowStatusBarMessage(tr("Drop to add \"%1\" to this clip").arg(d.name));
+  }
+}
+
+void TimelineWidget::ClearEffectDropPreview()
+{
+  SetViewEffectDropTarget(nullptr);
+  SetViewTransitionOverlay(nullptr, nullptr);
+  Core::instance()->ClearStatusBarMessage();
+}
+
+void TimelineWidget::DropEffect(TimelineViewMouseEvent *event)
+{
+  // An effect or transition dragged from the Effects panel; same rules as the preview
+  const EffectDrop d = ResolveEffectDrop(event);
+  ClearEffectDropPreview();
+
+  if (!d.clip) {
     return;
   }
   event->accept();
 
-  if (EffectsBrowser::IsTransition(id)) {
-    // On whichever end of the clip the drop was nearer to
-    const rational t = event->GetFrame();
-    const auto edge = (t - clip->in() < clip->out() - t) ? TimelineAddDefaultTransitionCommand::kInEdge
-                                                          : TimelineAddDefaultTransitionCommand::kOutEdge;
-    EffectsBrowser::ApplyTransition(id, {clip}, edge);
-  } else if (EffectsBrowser::ApplyEffect(id, {clip}) == 0) {
-    Core::instance()->ShowStatusBarMessage(tr("That effect doesn't apply to this clip (video effects go on video clips, audio effects on audio clips)."), 4000);
+  if (d.transition) {
+    EffectsBrowser::ApplyTransition(d.id, {d.clip}, d.edge);
+  } else {
+    EffectsBrowser::ApplyEffect(d.id, {d.clip});
+  }
+}
+
+void TimelineWidget::SetViewEffectDropTarget(ClipBlock *clip)
+{
+  foreach (TimelineAndTrackView* tview, views_) {
+    tview->view()->SetEffectDropTarget(clip);
   }
 }
 

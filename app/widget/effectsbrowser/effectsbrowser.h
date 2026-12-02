@@ -30,6 +30,7 @@
 namespace olive {
 
 class ClipBlock;
+class Node;
 
 /**
  * @brief Premiere-style browser of every transition and effect.
@@ -45,8 +46,14 @@ public:
   /// MIME type of a dragged effect/transition; the payload is the node ID (UTF-8)
   static const QString kMimeType;
 
+  /// The library's prototype for this node ID, or nullptr
+  static const Node *FindInLibrary(const QString &id);
+
   /// True if the node ID is a transition rather than an effect
   static bool IsTransition(const QString &id);
+
+  /// True if this effect can go on this clip (video effects on video clips, audio on audio)
+  static bool EffectFitsClip(const QString &id, ClipBlock *clip);
 
   /// Inserts the effect at the start of each clip's effect chain (video effects on video clips,
   /// audio effects on audio clips). One undo step. Returns how many clips got it.

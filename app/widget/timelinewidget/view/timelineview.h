@@ -56,6 +56,8 @@ public:
 
   void SetBeamCursor(const TimelineCoordinate& coord);
   void SetTransitionOverlay(ClipBlock *out, ClipBlock *in);
+  /// Outlines the clip an effect will be dropped onto (nullptr clears it)
+  void SetEffectDropTarget(ClipBlock *clip);
   void EnableRecordingOverlay(const TimelineCoordinate &coord);
   void DisableRecordingOverlay();
 
@@ -146,6 +148,8 @@ private:
 
   ClipBlock *transition_overlay_out_;
   ClipBlock *transition_overlay_in_;
+
+  ClipBlock *effect_drop_target_;
 
   QMap<TimelineMarker*, QRectF> clip_marker_rects_;
 
