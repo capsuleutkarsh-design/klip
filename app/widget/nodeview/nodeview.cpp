@@ -1567,6 +1567,16 @@ void NodeView::AddContext(Node *n)
 
 void NodeView::RemoveContext(Node *n)
 {
+  // Deleting a context deletes its items without ItemAboutToBeDeleted, so forget any of them we're
+  // tracking for a drag, or mouseReleaseEvent reads freed items (likely olive-editor/olive#2353)
+  for (auto it=dragging_items_.begin(); it!=dragging_items_.end(); ) {
+    if (it.key()->GetContext() == n) {
+      it = dragging_items_.erase(it);
+    } else {
+      it++;
+    }
+  }
+
   scene_.RemoveContext(n);
   disconnect(n, &Node::RemovedFromGraph, this, &NodeView::NodeRemovedFromGraph);
 }

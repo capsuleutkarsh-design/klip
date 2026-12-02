@@ -81,14 +81,11 @@ bool SaveOTIOTask::Run()
     t->possibly_delete();
   } else {
     // Serialize all into a SerializableCollection
+    // The collection retains the timelines, so deleting it deletes them too. Deleting them again
+    // here was a double free that crashed saving multi-sequence projects (olive-editor/olive#2354)
     auto collection = new OTIO::SerializableCollection("Sequences", serialized);
     collection->to_json_file(project_->filename().toStdString(), &es);
     collection->possibly_delete();
-
-    // Delete all existing timelines
-    foreach (auto s, serialized) {
-      s->possibly_delete();
-    }
   }
 
   return (es.outcome == OTIO::ErrorStatus::Outcome::OK);
@@ -96,16 +93,14 @@ bool SaveOTIOTask::Run()
 
 OTIO::Timeline *SaveOTIOTask::SerializeTimeline(Sequence *sequence)
 {
-  auto otio_timeline = new OTIO::Timeline(sequence->GetLabel().toStdString());
-  // Retainers clean themselves up when the final user is removed
-  OTIO::Timeline::Retainer<OTIO::Timeline>* timeline_retainer = new OTIO::Timeline::Retainer<OTIO::Timeline>(otio_timeline);
-  // Suppress unused variable warning
-  Q_UNUSED(timeline_retainer);
-
   double rate = sequence->GetVideoParams().frame_rate().toDouble();
   if (qIsNaN(rate)) {
     return nullptr;
   }
+
+  // Owned by the caller (or the collection it's added to). The heap Retainer that used to live
+  // here was never freed, which leaked every timeline and fought the collection's ownership.
+  auto otio_timeline = new OTIO::Timeline(sequence->GetLabel().toStdString());
 
   if (!SerializeTrackList(sequence->track_list(Track::kVideo), otio_timeline, rate)
       || !SerializeTrackList(sequence->track_list(Track::kAudio), otio_timeline, rate)) {
@@ -177,7 +172,7 @@ OTIO::Track *SaveOTIOTask::SerializeTrack(Track *track, double sequence_rate, ra
       otio_transition->set_in_offset(our_transition->in_offset().toRationalTime());
       otio_transition->set_out_offset(our_transition->out_offset().toRationalTime());
 
-      otio_block = new OTIO::Transition();
+      otio_block = otio_transition;
     }
 
     if (!otio_block) {

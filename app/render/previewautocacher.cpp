@@ -100,6 +100,11 @@ void PreviewAutoCacher::ClearSingleFrameRenders()
 {
   QMap<RenderTicketWatcher*, QVector<RenderTicketPtr> > copy = video_immediate_passthroughs_;
   for (auto it=copy.cbegin(); it!=copy.cend(); it++) {
+    // Emitting Finished() below runs VideoRendered(), which can delete watchers later in `copy`;
+    // touching one of those crashed in RenderTicketWatcher::Cancel (olive-editor/olive#2342)
+    if (!video_immediate_passthroughs_.contains(it.key())) {
+      continue;
+    }
     it.key()->Cancel();
     if (!it.key()->IsRunning()) {
       RenderManager::instance()->RemoveTicket(it.key()->GetTicket());
@@ -112,6 +117,9 @@ void PreviewAutoCacher::ClearSingleFrameRendersThatArentRunning()
 {
   QMap<RenderTicketWatcher*, QVector<RenderTicketPtr> > copy = video_immediate_passthroughs_;
   for (auto it=copy.cbegin(); it!=copy.cend(); it++) {
+    if (!video_immediate_passthroughs_.contains(it.key())) {
+      continue; // Deleted by an earlier Finished() in this loop, see ClearSingleFrameRenders()
+    }
     if (!it.key()->IsRunning()) {
       it.key()->Cancel();
       RenderManager::instance()->RemoveTicket(it.key()->GetTicket());

@@ -17,6 +17,10 @@ endorsed by the Olive Team. Its source code is available under the same GPL v3 l
   [#2233](https://github.com/olive-editor/olive/issues/2233) ripple-deleting clips with crossfades,
   [#2349](https://github.com/olive-editor/olive/issues/2349) negative clip speed,
   [#2247](https://github.com/olive-editor/olive/issues/2247) dropping a clip with an In point but no Out point.
+  [#2354](https://github.com/olive-editor/olive/issues/2354) saving a multi-sequence project as OTIO (with a regression test),
+  [#2342](https://github.com/olive-editor/olive/issues/2342) pausing while frame renders are being cancelled,
+  [#2353](https://github.com/olive-editor/olive/issues/2353) node editor drag after its context is removed.
+- OTIO export now keeps transition in/out offsets instead of writing a blank transition.
 
 ## Building on Windows
 Run `build.bat` from the parent folder (needs Visual Studio 2022, CMake, Ninja and Olive's prebuilt
