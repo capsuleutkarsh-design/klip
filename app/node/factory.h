@@ -94,6 +94,17 @@ public:
     kKlipSpinTransition,
     kKlipLightLeakTransition,
     kKlipLumaFadeTransition,
+    kKlipGlowEffect,
+    kKlipSharpenEffect,
+    kKlipVignetteEffect,
+    kKlipFilmGrainEffect,
+    kKlipVhsEffect,
+    kKlipLetterboxEffect,
+    kKlipColorAdjustEffect,
+    kKlipChromaticAberrationEffect,
+    kKlipLensDistortionEffect,
+    kKlipCameraShakeEffect,
+    kKlipStMapEffect,
     kInternalNodeCount
   };
 

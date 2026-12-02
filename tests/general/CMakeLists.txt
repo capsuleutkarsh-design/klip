@@ -17,3 +17,4 @@
 olive_add_test(General common-tests common-tests.cpp)
 olive_add_test(General otio-tests otio-tests.cpp)
 olive_add_test(General transition-tests transition-tests.cpp)
+olive_add_test(General effect-tests effect-tests.cpp)

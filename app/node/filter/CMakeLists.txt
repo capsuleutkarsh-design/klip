@@ -18,6 +18,7 @@ add_subdirectory(blur)
 add_subdirectory(dropshadow)
 add_subdirectory(mosaic)
 add_subdirectory(stroke)
+add_subdirectory(klip)
 
 set(OLIVE_SOURCES
   ${OLIVE_SOURCES}

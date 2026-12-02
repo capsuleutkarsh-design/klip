@@ -30,6 +30,7 @@
 #include "block/transition/crossdissolve/crossdissolvetransition.h"
 #include "block/transition/diptocolor/diptocolortransition.h"
 #include "block/transition/klip/kliptransitions.h"
+#include "filter/klip/klipeffects.h"
 #include "color/displaytransform/displaytransform.h"
 #include "color/ociogradingtransformlinear/ociogradingtransformlinear.h"
 #include "distort/cornerpin/cornerpindistortnode.h"
@@ -333,6 +334,28 @@ Node *NodeFactory::CreateFromFactoryIndex(const NodeFactory::InternalID &id)
     return new KlipLightLeakTransition();
   case kKlipLumaFadeTransition:
     return new KlipLumaFadeTransition();
+  case kKlipGlowEffect:
+    return new KlipGlowEffect();
+  case kKlipSharpenEffect:
+    return new KlipSharpenEffect();
+  case kKlipVignetteEffect:
+    return new KlipVignetteEffect();
+  case kKlipFilmGrainEffect:
+    return new KlipFilmGrainEffect();
+  case kKlipVhsEffect:
+    return new KlipVhsEffect();
+  case kKlipLetterboxEffect:
+    return new KlipLetterboxEffect();
+  case kKlipColorAdjustEffect:
+    return new KlipColorAdjustEffect();
+  case kKlipChromaticAberrationEffect:
+    return new KlipChromaticAberrationEffect();
+  case kKlipLensDistortionEffect:
+    return new KlipLensDistortionEffect();
+  case kKlipCameraShakeEffect:
+    return new KlipCameraShakeEffect();
+  case kKlipStMapEffect:
+    return new KlipStMapEffect();
   case kInternalNodeCount:
     break;
   }
