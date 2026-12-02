@@ -44,7 +44,7 @@ namespace olive {
 
 CrashHandlerDialog::CrashHandlerDialog(const QString& report_path)
 {
-  setWindowTitle(tr("Olive"));
+  setWindowTitle(QCoreApplication::applicationName());
   setWindowFlags(Qt::WindowStaysOnTopHint);
 
   report_filename_ = report_path;

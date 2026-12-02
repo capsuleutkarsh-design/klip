@@ -7,14 +7,14 @@
 #define VER_PRODUCTVERSION          1,0,0,0
 #define VER_PRODUCTVERSION_STR      "1.0\0"
 
-#define VER_COMPANYNAME_STR         "Olive Team"
-#define VER_FILEDESCRIPTION_STR     "Olive"
-#define VER_INTERNALNAME_STR        "Olive"
-#define VER_LEGALCOPYRIGHT_STR      "Copyright © 2018 Olive Team"
-#define VER_LEGALTRADEMARKS1_STR    "All Rights Reserved"
+#define VER_COMPANYNAME_STR         "Utkarsh"
+#define VER_FILEDESCRIPTION_STR     "Prismatte"
+#define VER_INTERNALNAME_STR        "Prismatte"
+#define VER_LEGALCOPYRIGHT_STR      "Copyright © 2018-2022 Olive Team, © 2026 Utkarsh. GPLv3"
+#define VER_LEGALTRADEMARKS1_STR    "Based on Olive Video Editor"
 #define VER_LEGALTRADEMARKS2_STR    VER_LEGALTRADEMARKS1_STR
-#define VER_ORIGINALFILENAME_STR    "Olive.exe"
-#define VER_PRODUCTNAME_STR         "Olive"
+#define VER_ORIGINALFILENAME_STR    "prismatte.exe"
+#define VER_PRODUCTNAME_STR         "Prismatte"
 
 #define VER_COMPANYDOMAIN_STR       "www.olivevideoeditor.org"
 

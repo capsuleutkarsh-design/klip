@@ -1008,7 +1008,7 @@ void Core::SaveAutorecovery()
       } else {
         QMessageBox::critical(main_window_, tr("Auto-Recovery Error"),
                               tr("Failed to save auto-recovery to \"%1\". "
-                                 "Olive may not have permission to this directory.")
+                                 "Prismatte may not have permission to this directory.")
                               .arg(project_autorecovery_dir.absolutePath()));
       }
     }
@@ -1080,10 +1080,10 @@ QString Core::GetProjectFilter(bool include_any_filter)
 {
   static const QVector< QPair<QString, QString> > FILTERS = {
     // Standard compressed Olive project
-    {tr("Olive Project"), QStringLiteral("ove")},
+    {tr("Prismatte Project"), QStringLiteral("ove")},
 
     // Uncompressed XML Olive project
-    {tr("Olive Project (Uncompressed XML)"), QStringLiteral("ovexml")},
+    {tr("Prismatte Project (Uncompressed XML)"), QStringLiteral("ovexml")},
 
     // OpenTimelineIO project, if available
 #ifdef USE_OTIO
@@ -1184,7 +1184,7 @@ void Core::CheckForAutoRecoveries()
     if (autorecovery_index.open(QFile::ReadOnly)) {
       QStringList recovery_filenames = QString::fromUtf8(autorecovery_index.readAll()).split('\n');
 
-      AutoRecoveryDialog ard(tr("The following projects had unsaved changes when Olive "
+      AutoRecoveryDialog ard(tr("The following projects had unsaved changes when Prismatte "
                                 "forcefully quit. Would you like to load them?"),
                              recovery_filenames, true, main_window_);
       ard.exec();
@@ -1236,7 +1236,7 @@ void Core::WarnCacheFull()
     shown_cache_full_warning_ = true;
 
     QMessageBox::warning(main_window_, tr("Disk Cache Full"),
-                         tr("The disk cache is currently full and Olive is having to delete old "
+                         tr("The disk cache is currently full and Prismatte is having to delete old "
                             "frames to keep it within the limits set in the Disk preferences. This "
                             "will result in SIGNIFICANTLY reduced cache performance.\n\n"
                             "To remedy this, please do one of the following:\n\n"

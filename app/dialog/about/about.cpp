@@ -58,14 +58,15 @@ AboutDialog::AboutDialog(bool welcome_dialog, QWidget *parent) :
   QLabel* label =
       new QLabel(QStringLiteral("<html><head/><body>"
                                 "<p><b>%1</b> %2</p>" // AppName (version identifier)
-                                "<p><a href=\"https://www.olivevideoeditor.org/\">"
-                                "https://www.olivevideoeditor.org/"
-                                "</a></p>"
                                 "<p>%3</p>" // First statement
+                                "<p>Based on <a href=\"https://www.olivevideoeditor.org/\">Olive Video Editor</a> "
+                                "by the Olive Team (<a href=\"https://github.com/olive-editor/olive\">source</a>).<br>"
+                                "Modified by Utkarsh, 2026.</p>"
                                 "</body></html>").arg(QApplication::applicationName(),
                                                       QApplication::applicationVersion(),
-                                                      tr("Olive is a free open source non-linear video editor. "
-                                                         "This software is licensed under the GNU GPL Version 3.")));
+                                                      tr("%1 is a free open source non-linear video editor. "
+                                                         "This software is licensed under the GNU GPL Version 3.")
+                                                        .arg(QApplication::applicationName())));
 
   // Set text formatting
   label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
@@ -84,7 +85,8 @@ AboutDialog::AboutDialog(bool welcome_dialog, QWidget *parent) :
   QString opening_statement;
 
   if (welcome_dialog || patrons.isEmpty()) {
-    opening_statement = tr("<b>Olive relies on support from the community to continue its development.</b>");
+    opening_statement = tr("<b>%1 is built on Olive, which relies on support from the community to continue its development.</b>")
+                          .arg(QApplication::applicationName());
   } else {
     opening_statement = tr("Olive wouldn't be possible without the support of gracious donations from the following people.");
   }

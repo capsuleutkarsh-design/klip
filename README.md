@@ -1,3 +1,23 @@
+# Prismatte
+
+Prismatte is a free, open source non-linear video editor for VFX work.
+
+**Based on [Olive Video Editor](https://github.com/olive-editor/olive)** by the Olive Team, licensed under the
+[GNU GPL v3](LICENSE). Modified by Utkarsh, 2026. Prismatte is an independent fork and is not affiliated with or
+endorsed by the Olive Team. Its source code is available under the same GPL v3 license.
+
+## Changes from Olive
+- Renamed to Prismatte (app name, window title, executable, About box).
+- Automatic crash reporting to Olive's servers is disabled.
+
+## Building on Windows
+Run `build.bat` from the parent folder (needs Visual Studio 2022, CMake, Ninja and Olive's prebuilt
+dependencies extracted to `deps\install`), then `run.bat`.
+
+---
+
+*Original Olive README follows.*
+
 # Olive Video Editor [![Build status](https://github.com/olive-editor/olive/workflows/CI/badge.svg?branch=master)](https://github.com/olive-editor/olive/actions?query=branch%3Amaster)
 
 Olive is a free non-linear video editor for Windows, macOS, and Linux.
