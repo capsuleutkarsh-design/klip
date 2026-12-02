@@ -33,7 +33,7 @@
 
 namespace olive {
 
-const char* StyleManager::kDefaultStyle = "olive-dark";
+const char* StyleManager::kDefaultStyle = "klip-dark";
 QString StyleManager::current_style_;
 QMap<QString, QString> StyleManager::available_themes_;
 
@@ -128,8 +128,15 @@ void StyleManager::Init()
 {
   qApp->setStyle(QStyleFactory::create("Fusion"));
 
+  available_themes_.insert(QStringLiteral("klip-dark"), QStringLiteral("KLIP Dark"));
   available_themes_.insert(QStringLiteral("olive-dark"), QStringLiteral("Olive Dark"));
   available_themes_.insert(QStringLiteral("olive-light"), QStringLiteral("Olive Light"));
+
+  // Move existing installs to the KLIP theme once; Preferences can still switch back
+  if (!OLIVE_CONFIG("KlipThemeApplied").toBool()) {
+    OLIVE_CONFIG("Style") = QString(kDefaultStyle);
+    OLIVE_CONFIG("KlipThemeApplied") = true;
+  }
 
   QString config_style = OLIVE_CONFIG("Style").toString();
 

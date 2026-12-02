@@ -65,6 +65,7 @@ void Config::SetDefaults()
 {
   config_map_.clear();
   SetEntryInternal(QStringLiteral("Style"), NodeValue::kText, StyleManager::kDefaultStyle);
+  SetEntryInternal(QStringLiteral("KlipThemeApplied"), NodeValue::kBoolean, false);
   SetEntryInternal(QStringLiteral("TimecodeDisplay"), NodeValue::kInt, Timecode::kTimecodeDropFrame);
   SetEntryInternal(QStringLiteral("DefaultStillLength"), NodeValue::kRational, QVariant::fromValue(rational(2)));
   SetEntryInternal(QStringLiteral("HoverFocus"), NodeValue::kBoolean, false);

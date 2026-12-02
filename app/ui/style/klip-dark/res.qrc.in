@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/style/klip-dark">
+    @QRC_BODY@
+  </qresource>
+</RCC>

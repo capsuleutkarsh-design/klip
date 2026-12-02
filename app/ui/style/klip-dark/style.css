@@ -1,0 +1,332 @@
+/***
+
+  KLIP Video Editor - based on Olive Non-Linear Video Editor
+  Copyright (C) 2023 Olive Studios LLC, 2026 Utkarsh
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+***/
+
+/*
+  KLIP Dark: flat, rounded, low-contrast chrome so the footage stands out.
+  Colors: window #1B1B20, panels #131317, raised #2A2A32, borders #383842,
+  accent #E8435F (the coral from the KLIP logo), hover accent #FF5470.
+*/
+
+/* Panel dividers: slim, light up on hover */
+QMainWindow::separator, QSplitter::handle {
+  background: #0E0E11;
+}
+QMainWindow::separator { width: 3px; height: 3px; }
+QMainWindow::separator:hover, QSplitter::handle:hover {
+  background: #E8435F;
+}
+
+/* Tooltips */
+QToolTip {
+  background: #26262D;
+  color: #F0F0F3;
+  border: 1px solid #3A3A44;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+/* Menus */
+QMenuBar {
+  background: #141418;
+  border-bottom: 1px solid #0E0E11;
+}
+QMenuBar::item {
+  padding: 4px 10px;
+  background: transparent;
+  border-radius: 4px;
+}
+QMenuBar::item:selected, QMenuBar::item:pressed {
+  background: #2A2A32;
+}
+QMenu {
+  background: #1E1E24;
+  border: 1px solid #33333C;
+  padding: 4px;
+}
+QMenu::item {
+  padding: 5px 28px 5px 14px;
+  border-radius: 4px;
+}
+QMenu::item:selected {
+  background: #E8435F;
+  color: #FFFFFF;
+}
+QMenu::item:disabled {
+  color: #6C6C78;
+}
+QMenu::separator {
+  height: 1px;
+  background: #33333C;
+  margin: 4px 8px;
+}
+
+/* Buttons */
+QPushButton {
+  background: #2A2A32;
+  border: 1px solid #383842;
+  border-radius: 6px;
+  padding: 4px 12px;
+}
+QPushButton:hover {
+  background: #33333C;
+  border-color: #4A4A56;
+}
+QPushButton:pressed {
+  background: #202026;
+}
+QPushButton:checked {
+  background: #E8435F;
+  border-color: #E8435F;
+  color: #FFFFFF;
+}
+QPushButton:checked:hover {
+  background: #FF5470;
+}
+QPushButton:default {
+  border-color: #E8435F;
+}
+QPushButton:disabled {
+  color: #6C6C78;
+  background: #222228;
+  border-color: #2C2C34;
+}
+/* Icon-only buttons (toolbar, transport controls) stay compact */
+QPushButton[text=""] {
+  padding: 3px;
+}
+
+/* Text fields, spin boxes, combo boxes */
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {
+  background: #131317;
+  border: 1px solid #33333C;
+  border-radius: 6px;
+  padding: 3px 6px;
+  selection-background-color: #E8435F;
+  selection-color: #FFFFFF;
+}
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus, QPlainTextEdit:focus, QTextEdit:focus {
+  border-color: #E8435F;
+}
+QLineEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QComboBox:disabled {
+  color: #6C6C78;
+  background: #18181C;
+}
+QComboBox {
+  background: #2A2A32;
+  border-color: #383842;
+  padding-right: 20px;
+}
+QComboBox:hover {
+  border-color: #4A4A56;
+}
+QComboBox::drop-down {
+  border: none;
+  width: 18px;
+}
+QComboBox::down-arrow {
+  image: url(:/style/klip-dark/png/tri-down.16.png);
+  width: 9px;
+  height: 9px;
+}
+QSpinBox, QDoubleSpinBox {
+  padding-right: 18px;
+}
+QSpinBox::up-button, QDoubleSpinBox::up-button,
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+  subcontrol-origin: border;
+  width: 16px;
+  border: none;
+  background: transparent;
+}
+QSpinBox::up-button, QDoubleSpinBox::up-button { subcontrol-position: top right; }
+QSpinBox::down-button, QDoubleSpinBox::down-button { subcontrol-position: bottom right; }
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {
+  background: #2A2A32;
+  border-radius: 4px;
+}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+  image: url(:/style/klip-dark/png/tri-up.16.png);
+  width: 7px;
+  height: 7px;
+}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+  image: url(:/style/klip-dark/png/tri-down.16.png);
+  width: 7px;
+  height: 7px;
+}
+QComboBox QAbstractItemView {
+  background: #1E1E24;
+  border: 1px solid #33333C;
+  selection-background-color: #E8435F;
+  outline: none;
+}
+
+/* Check boxes and radio buttons */
+QCheckBox::indicator, QRadioButton::indicator {
+  width: 14px;
+  height: 14px;
+  background: #131317;
+  border: 1px solid #44444F;
+}
+QCheckBox::indicator { border-radius: 4px; }
+QRadioButton::indicator { border-radius: 8px; }
+QCheckBox::indicator:hover, QRadioButton::indicator:hover {
+  border-color: #E8435F;
+}
+QCheckBox::indicator:checked, QRadioButton::indicator:checked {
+  background: #E8435F;
+  border-color: #E8435F;
+}
+QCheckBox::indicator:checked {
+  image: url(:/style/klip-dark/check.png);
+}
+
+/* Tabs (panel tabs and dialog tabs) */
+QTabBar {
+  font-size: 9pt;
+}
+QTabBar::tab {
+  background: transparent;
+  color: #9A9AA6;
+  padding: 5px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+}
+QTabBar::tab:hover {
+  color: #E8E8EC;
+}
+QTabBar::tab:selected {
+  color: #FFFFFF;
+  border-bottom: 2px solid #E8435F;
+}
+QTabWidget::pane {
+  border: 1px solid #2A2A32;
+  border-radius: 6px;
+  top: -1px;
+}
+
+/* Lists, trees and tables (project panel, file lists) */
+QTreeView, QListView, QTableView {
+  background: #131317;
+  alternate-background-color: #17171C;
+  border: none;
+  outline: none;
+}
+QTreeView::item, QListView::item {
+  padding: 2px;
+}
+QTreeView::item:hover, QListView::item:hover {
+  background: #22222A;
+}
+QTreeView::item:selected, QListView::item:selected, QTableView::item:selected {
+  background: #E8435F;
+  color: #FFFFFF;
+}
+QHeaderView::section {
+  background: #1B1B20;
+  color: #9A9AA6;
+  border: none;
+  border-right: 1px solid #26262D;
+  border-bottom: 1px solid #26262D;
+  padding: 4px 6px;
+}
+
+/* Group boxes */
+QGroupBox {
+  border: 1px solid #2A2A32;
+  border-radius: 8px;
+  margin-top: 12px;
+  padding-top: 6px;
+}
+QGroupBox::title {
+  subcontrol-origin: margin;
+  left: 10px;
+  padding: 0 4px;
+  color: #9A9AA6;
+}
+
+/* Sliders */
+QSlider::groove:horizontal {
+  height: 4px;
+  background: #33333C;
+  border-radius: 2px;
+}
+QSlider::sub-page:horizontal {
+  background: #E8435F;
+  border-radius: 2px;
+}
+QSlider::handle:horizontal {
+  width: 14px;
+  margin: -5px 0;
+  background: #F0F0F3;
+  border-radius: 7px;
+}
+QSlider::handle:horizontal:hover {
+  background: #FFFFFF;
+}
+
+/* Progress bars (export, tasks) */
+QProgressBar {
+  background: #131317;
+  border: 1px solid #2A2A32;
+  border-radius: 6px;
+  text-align: center;
+  height: 14px;
+}
+QProgressBar::chunk {
+  background: #E8435F;
+  border-radius: 5px;
+}
+
+/* Slim scroll bars */
+QScrollBar:vertical {
+  background: transparent;
+  width: 10px;
+  margin: 0;
+}
+QScrollBar:horizontal {
+  background: transparent;
+  height: 10px;
+  margin: 0;
+}
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
+  background: #3A3A44;
+  border-radius: 4px;
+  margin: 2px;
+}
+QScrollBar::handle:vertical { min-height: 24px; }
+QScrollBar::handle:horizontal { min-width: 24px; }
+QScrollBar::handle:hover {
+  background: #55555F;
+}
+QScrollBar::add-line, QScrollBar::sub-line {
+  width: 0;
+  height: 0;
+}
+QScrollBar::add-page, QScrollBar::sub-page {
+  background: transparent;
+}
+
+/* Status bar */
+QStatusBar {
+  background: #141418;
+  color: #9A9AA6;
+}

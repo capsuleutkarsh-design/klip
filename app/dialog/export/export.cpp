@@ -449,6 +449,8 @@ void ExportDialog::PresetComboBoxChanged()
     SetDefaults();
   } else if (preset_number == kPresetLastUsed) {
     SetParams(viewer_node_->GetLastUsedEncodingParams());
+  } else if (preset_number <= kPresetBuiltInFirst) {
+    ApplyBuiltInPreset(BuiltInPresets().at(kPresetBuiltInFirst - preset_number));
   } else {
     SetParams(presets_.at(preset_number));
   }
@@ -559,6 +561,12 @@ void ExportDialog::LoadPresets()
 
   preset_combobox_->insertSeparator(preset_combobox_->count());
 
+  for (size_t i = 0; i < BuiltInPresets().size(); i++) {
+    preset_combobox_->addItem(tr(BuiltInPresets()[i].name), int(kPresetBuiltInFirst - int(i)));
+  }
+
+  preset_combobox_->insertSeparator(preset_combobox_->count());
+
   QStringList l = EncodingParams::GetListOfPresets();
   presets_.reserve(l.size());
 
@@ -606,6 +614,39 @@ bool ExportDialog::SequenceHasSubtitles() const
   }
 
   return false;
+}
+
+const std::vector<ExportDialog::BuiltInPreset> &ExportDialog::BuiltInPresets()
+{
+  static const std::vector<BuiltInPreset> presets = {
+    {QT_TR_NOOP("YouTube 1080p (H.264)"), ExportFormat::kFormatMPEG4Video, ExportCodec::kCodecH264, 1920, 1080, false, false},
+    {QT_TR_NOOP("YouTube 4K (H.264)"), ExportFormat::kFormatMPEG4Video, ExportCodec::kCodecH264, 3840, 2160, false, false},
+    {QT_TR_NOOP("Vertical 9:16 - Reels / TikTok / Shorts"), ExportFormat::kFormatMPEG4Video, ExportCodec::kCodecH264, 1080, 1920, true, false},
+    {QT_TR_NOOP("Square 1:1 - Instagram"), ExportFormat::kFormatMPEG4Video, ExportCodec::kCodecH264, 1080, 1080, true, false},
+    {QT_TR_NOOP("ProRes Master (QuickTime)"), ExportFormat::kFormatQuickTime, ExportCodec::kCodecProRes, 0, 0, false, false},
+    {QT_TR_NOOP("EXR Image Sequence (VFX)"), ExportFormat::kFormatOpenEXR, ExportCodec::kCodecOpenEXR, 0, 0, false, true},
+  };
+  return presets;
+}
+
+void ExportDialog::ApplyBuiltInPreset(const BuiltInPreset &p)
+{
+  // Start from the sequence's own settings, then change only what the preset is about
+  SetDefaults();
+
+  format_combobox_->SetFormat(p.format);
+  FormatChanged(p.format);
+  video_tab_->SetSelectedCodec(p.codec);
+
+  if (p.width > 0 && p.height > 0) {
+    video_tab_->width_slider()->SetValue(p.width);
+    video_tab_->height_slider()->SetValue(p.height);
+  }
+  QtUtils::SetComboBoxData(video_tab_->scaling_method_combobox(), p.crop ? EncodingParams::kCrop : EncodingParams::kFit);
+
+  if (p.image_sequence) {
+    video_tab_->SetImageSequence(true);
+  }
 }
 
 void ExportDialog::SetDefaults()

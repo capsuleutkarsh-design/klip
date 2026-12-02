@@ -87,7 +87,21 @@ private:
   enum AutoPreset {
     kPresetDefault = -1,
     kPresetLastUsed = -2,
+    kPresetBuiltInFirst = -100   // KLIP built-ins: -100, -101, ...
   };
+
+  // KLIP's built-in export presets (YouTube, vertical, square, ProRes, EXR)
+  struct BuiltInPreset {
+    const char *name;
+    ExportFormat::Format format;
+    ExportCodec::Codec codec;
+    int width;    // 0 = keep the sequence size
+    int height;
+    bool crop;    // fill the new aspect ratio by cropping instead of letterboxing
+    bool image_sequence;
+  };
+  static const std::vector<BuiltInPreset> &BuiltInPresets();
+  void ApplyBuiltInPreset(const BuiltInPreset &p);
 
   QTabWidget* preferences_tabs_;
 
