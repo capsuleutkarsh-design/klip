@@ -97,7 +97,7 @@ endif()
 if (WIN32)
   # Set Windows application icon
   target_sources(olive-editor PRIVATE packaging/windows/resources.rc)
-  set_target_properties(olive-editor PROPERTIES OUTPUT_NAME "prismatte")
+  set_target_properties(olive-editor PROPERTIES OUTPUT_NAME "klip")
 
   # Preserve folder structure in visual studio
   source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${OLIVE_SOURCES})

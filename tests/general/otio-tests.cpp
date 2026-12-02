@@ -1,6 +1,6 @@
 /***
 
-  Prismatte - based on Olive Non-Linear Video Editor
+  KLIP Video Editor - based on Olive Non-Linear Video Editor
   Copyright (C) 2022 Olive Team, 2026 Utkarsh
 
   This program is free software: you can redistribute it and/or modify
@@ -91,7 +91,7 @@ OLIVE_ADD_TEST(SaveOneSequence)
   project.Initialize();
   AddSequence(project, "One");
 
-  OLIVE_ASSERT(SaveAs(project, "prismatte-otio-one.otio"));
+  OLIVE_ASSERT(SaveAs(project, "klip-otio-one.otio"));
 
   OLIVE_TEST_END;
 }
@@ -104,7 +104,7 @@ OLIVE_ADD_TEST(SaveTwoSequences)
   AddSequence(project, "First");
   AddSequence(project, "Second");
 
-  OLIVE_ASSERT(SaveAs(project, "prismatte-otio-two.otio"));
+  OLIVE_ASSERT(SaveAs(project, "klip-otio-two.otio"));
 
   OLIVE_TEST_END;
 }

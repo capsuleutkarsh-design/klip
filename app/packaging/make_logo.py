@@ -1,56 +1,74 @@
-"""Draws the Prismatte logo and writes every icon file the app uses.
+"""Draws the KLIP Video Editor logo and writes every icon file the app uses.
 
 Run from the repo root:  python app/packaging/make_logo.py
-Design: a faceted glass prism splitting light into R, G, B rays (the colour
-channels you composite with), on a dark rounded tile.
+Design: a bold K on a dark tile. The upright is a film strip (sprocket holes), the arms are a
+warm gradient cut clean by a diagonal razor slice: a clip.
 """
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 S = 1024  # master size; everything is drawn here and scaled down
+ORANGE, MAGENTA = (255, 138, 30), (255, 46, 136)
 
 
 def lerp(a, b, t):
     return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 
 
-def vgradient(size, top, bottom):
-    g = Image.new("RGBA", (1, size))
-    for y in range(size):
-        g.putpixel((0, y), lerp(top, bottom, y / (size - 1)) + (255,))
+def gradient(size, c0, c1, horizontal=False):
+    g = Image.new("RGB", (size, 1) if horizontal else (1, size))
+    for i in range(size):
+        g.putpixel((i, 0) if horizontal else (0, i), lerp(c0, c1, i / (size - 1)))
     return g.resize((size, size))
 
 
-def logo(tile=True):
+def diag_gradient(c0, c1):
+    # top-left -> bottom-right
+    h = gradient(S, (0, 0, 0), (255, 255, 255), horizontal=True).convert("L")
+    v = gradient(S, (0, 0, 0), (255, 255, 255)).convert("L")
+    t = ImageChops.add(h, v, scale=2.0)
+    a, b = Image.new("RGB", (S, S), c0), Image.new("RGB", (S, S), c1)
+    return Image.composite(b, a, t)
+
+
+def logo():
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    if tile:
-        mask = Image.new("L", (S, S), 0)
-        ImageDraw.Draw(mask).rounded_rectangle((40, 40, S - 40, S - 40), radius=200, fill=255)
-        img.paste(vgradient(S, (34, 30, 64), (12, 12, 24)), mask=mask)
-    else:
-        mask = Image.new("L", (S, S), 255)
 
-    # Rays: three wedges fanning out to the right from the prism's right face.
-    rays = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    rd = ImageDraw.Draw(rays)
-    src = (590, 560)
-    for i, col in enumerate([(255, 70, 90), (60, 230, 120), (70, 140, 255)]):
-        y0 = 360 + i * 190
-        rd.polygon([src, (S, y0 - 20), (S, y0 + 120)], fill=col + (230,))
-    glow = rays.filter(ImageFilter.GaussianBlur(28))
-    rays_layer = Image.alpha_composite(glow, rays)
-    clip = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    clip.paste(rays_layer, mask=mask)
-    img = Image.alpha_composite(img, clip)
+    # Tile
+    tile = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(tile).rounded_rectangle((40, 40, S - 40, S - 40), radius=210, fill=255)
+    img.paste(gradient(S, (30, 30, 38), (12, 12, 16)), mask=tile)
 
-    # Prism: an upright triangle split into three shaded facets around its centre.
-    top, left, right = (420, 190), (150, 800), (690, 800)
-    c = (420, 600)
-    d = ImageDraw.Draw(img)
-    d.polygon([top, left, c], fill=(120, 225, 245, 255))   # left facet (lit)
-    d.polygon([top, right, c], fill=(70, 150, 220, 255))   # right facet
-    d.polygon([left, right, c], fill=(105, 80, 200, 255))  # bottom facet (shadow)
-    for a, b in [(top, left), (left, right), (right, top), (top, c), (left, c), (right, c)]:
-        d.line([a, b], fill=(235, 250, 255, 255), width=10)
+    # Arms of the K (upper and lower diagonals), as one mask
+    arms = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(arms)
+    d.polygon([(400, 512), (640, 200), (800, 200), (520, 560)], fill=255)   # upper arm
+    d.polygon([(470, 500), (560, 470), (800, 824), (640, 824)], fill=255)   # lower arm
+
+    # Razor slice: a thin diagonal gap through both arms
+    cut = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(cut).polygon([(330, 700), (860, 310), (880, 340), (350, 730)], fill=255)
+    arms = ImageChops.subtract(arms, cut)
+
+    # Soft glow under the arms, then the gradient arms
+    glow = Image.new("RGBA", (S, S), MAGENTA + (0,))
+    glow.putalpha(arms.filter(ImageFilter.GaussianBlur(30)).point(lambda v: v * 0.55))
+    img = Image.alpha_composite(img, glow)
+    arms_rgba = diag_gradient(ORANGE, MAGENTA).convert("RGBA")
+    arms_rgba.putalpha(arms)
+    img = Image.alpha_composite(img, arms_rgba)
+
+    # Upright: a film strip with sprocket holes
+    strip = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(strip).rounded_rectangle((230, 200, 400, 824), radius=26, fill=255)
+    holes = Image.new("L", (S, S), 0)
+    hd = ImageDraw.Draw(holes)
+    for y in range(236, 800, 82):
+        hd.rounded_rectangle((252, y, 286, y + 44), radius=8, fill=255)
+        hd.rounded_rectangle((344, y, 378, y + 44), radius=8, fill=255)
+    strip = ImageChops.subtract(strip, holes)
+    white = Image.new("RGBA", (S, S), (245, 245, 250, 255))
+    white.putalpha(strip)
+    img = Image.alpha_composite(img, white)
     return img
 
 
@@ -59,7 +77,7 @@ def sized(img, n):
 
 
 def document_icon(mark):
-    """Project-file icon: a white page with a folded corner, the logo and 'OVE'."""
+    """Project-file icon: a white page with a folded corner, the logo and 'KLIP'."""
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     fold = 220
@@ -67,8 +85,8 @@ def document_icon(mark):
     d.polygon(page, fill=(245, 245, 248, 255), outline=(150, 150, 160, 255), width=10)
     d.polygon([(S - 170 - fold, 60), (S - 170 - fold, 60 + fold), (S - 170, 60 + fold)],
               fill=(210, 210, 218, 255), outline=(150, 150, 160, 255), width=10)
-    font = ImageFont.truetype("arialbd.ttf", 150)
-    d.text((220, 110), "OVE", font=font, fill=(90, 90, 100, 255))
+    font = ImageFont.truetype("arialbd.ttf", 130)
+    d.text((215, 120), "KLIP", font=font, fill=(90, 90, 100, 255))
     img.alpha_composite(sized(mark, 520), (252, 380))
     return img
 
@@ -84,5 +102,5 @@ if __name__ == "__main__":
         base = f"app/packaging/linux/icons/{n}x{n}/"
         sized(app, n).save(base + "org.olivevideoeditor.Olive.png")
         sized(doc, n).save(base + "application-vnd.olive-project.png")
-    sized(app, 512).save("prismatte-logo.png")
+    sized(app, 512).save("klip-logo.png")
     print("ok")

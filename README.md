@@ -1,16 +1,16 @@
-<img src="prismatte-logo.png" width="128" alt="Prismatte logo">
+<img src="klip-logo.png" width="128" alt="KLIP Video Editor logo">
 
-# Prismatte
+# KLIP Video Editor
 
-Prismatte is a free, open source non-linear video editor for VFX work.
+KLIP Video Editor is a free, open source non-linear video editor for VFX work.
 
 **Based on [Olive Video Editor](https://github.com/olive-editor/olive)** by the Olive Team, licensed under the
-[GNU GPL v3](LICENSE). Modified by Utkarsh, 2026. Prismatte is an independent fork and is not affiliated with or
+[GNU GPL v3](LICENSE). Modified by Utkarsh, 2026. KLIP Video Editor is an independent fork and is not affiliated with or
 endorsed by the Olive Team. Its source code is available under the same GPL v3 license.
 
 ## Changes from Olive
-- Renamed to Prismatte (app name, window title, executable, About box).
-- New Prismatte logo and icons (redraw with `python app/packaging/make_logo.py`).
+- Renamed to KLIP Video Editor (app name, window title, `klip.exe`, About box). Earlier name: Prismatte.
+- New KLIP logo and icons (redraw with `python app/packaging/make_logo.py`).
 - Automatic crash reporting to Olive's servers is disabled.
 - Crash fixes for these Olive issues:
   [#2261](https://github.com/olive-editor/olive/issues/2261) / [#2400](https://github.com/olive-editor/olive/issues/2400) trimming empty space at the start of a track,
