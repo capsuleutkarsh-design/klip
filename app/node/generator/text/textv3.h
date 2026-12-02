@@ -67,6 +67,40 @@ public:
   static const QString kUseArgsInput;
   static const QString kArgsInput;
 
+  // KLIP styling (all off by default, so older projects render unchanged)
+  static const QString kOutlineWidthInput;
+  static const QString kOutlineColorInput;
+  static const QString kShadowOpacityInput;
+  static const QString kShadowColorInput;
+  static const QString kShadowDistanceInput;
+  static const QString kShadowAngleInput;
+  static const QString kShadowBlurInput;
+  static const QString kGradientInput;
+  static const QString kGradientTopInput;
+  static const QString kGradientBottomInput;
+  static const QString kBoxInput;
+  static const QString kBoxColorInput;
+  static const QString kBoxPaddingInput;
+  static const QString kBoxRadiusInput;
+
+  // KLIP animation
+  enum Animation {
+    kAnimNone,
+    kAnimFade,
+    kAnimSlideUp,
+    kAnimZoom,
+    kAnimWipe,
+    kAnimTypewriter,
+    kAnimLettersFade,
+    kAnimLettersSlideUp,
+    kAnimLettersPop
+  };
+  static const QString kInAnimInput;
+  static const QString kInDurationInput;
+  static const QString kOutAnimInput;
+  static const QString kOutStartInput;
+  static const QString kOutDurationInput;
+
   static QString FormatString(const QString &input, const QStringList &args);
 
 protected:

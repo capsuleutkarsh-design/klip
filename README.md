@@ -17,6 +17,9 @@ endorsed by the Olive Team. Its source code is available under the same GPL v3 l
   contrast, saturation, temperature, tint, gamma), Chromatic Aberration, Lens Distortion, Camera Shake, and
   ST Map (apply lens undistort/redistort maps from a camera tracker). Code in `app/node/filter/klip/`,
   shaders in `app/shaders/klip_*.frag`.
+- **Fancy text** in the Text tool (all off by default, older projects look the same): outline, soft
+  drop shadow, gradient fill, background box for lower thirds; In/Out animations: Fade, Slide Up, Zoom,
+  Wipe, Typewriter, Letters Fade, Letters Slide Up, Letters Pop.
 - New KLIP logo and icons (redraw with `python app/packaging/make_logo.py`).
 - Automatic crash reporting to Olive's servers is disabled.
 - Crash fixes for these Olive issues:
