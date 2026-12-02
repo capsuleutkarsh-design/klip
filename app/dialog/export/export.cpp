@@ -639,6 +639,8 @@ void ExportDialog::ApplyBuiltInPreset(const BuiltInPreset &p)
   video_tab_->SetSelectedCodec(p.codec);
 
   if (p.width > 0 && p.height > 0) {
+    // Scaling Method only applies (and is only enabled) with Maintain Aspect Ratio off
+    video_tab_->maintain_aspect_checkbox()->setChecked(false);
     video_tab_->width_slider()->SetValue(p.width);
     video_tab_->height_slider()->SetValue(p.height);
   }
@@ -661,6 +663,7 @@ void ExportDialog::SetDefaults()
   VideoParams vp = viewer_node_->GetVideoParams();
   AudioParams ap = viewer_node_->GetAudioParams();
 
+  video_tab_->maintain_aspect_checkbox()->setChecked(true);   // a built-in preset may have turned it off
   video_tab_->width_slider()->SetValue(vp.width());
   video_tab_->width_slider()->SetDefaultValue(vp.width());
   video_tab_->height_slider()->SetValue(vp.height());
