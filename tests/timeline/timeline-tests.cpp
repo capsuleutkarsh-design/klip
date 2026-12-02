@@ -620,23 +620,28 @@ OLIVE_ADD_TEST(TransitionOnSingleEdge)
   const rational tb = sequence.GetVideoParams().frame_rate_as_time_base();
   auto count = [&]() { int n = 0; for (Block *x : track->Blocks()) n += bool(dynamic_cast<TransitionBlock*>(x)); return n; };
 
-  // Out edge of A, which touches B: one shared (dual) wipe between them
+  // Out edge of A, which touches B: one shared (dual) wipe between them, exactly as long as the
+  // drag preview (SideLength on each side of the cut) said it would be
+  const rational preview_side = TimelineAddDefaultTransitionCommand::SideLength(a, b, tb);
   TimelineAddDefaultTransitionCommand between({a}, tb, wipe, TimelineAddDefaultTransitionCommand::kOutEdge);
   between.redo_now();
   OLIVE_ASSERT(count() == 1);
   TransitionBlock *t = dynamic_cast<TransitionBlock*>(a->next());
   OLIVE_ASSERT(t && t->id() == wipe);
   OLIVE_ASSERT(t->connected_out_block() == a && t->connected_in_block() == b);
+  OLIVE_ASSERT(t->length() == preview_side * 2);
 
   // Again on the same cut: left alone
   TimelineAddDefaultTransitionCommand again({a}, tb, wipe, TimelineAddDefaultTransitionCommand::kOutEdge);
   again.redo_now();
   OLIVE_ASSERT(count() == 1);
 
-  // In edge of A, at the start of the track: one fade-in
+  // In edge of A, at the start of the track: one fade-in, as long as previewed
+  const rational preview_in = TimelineAddDefaultTransitionCommand::SideLength(nullptr, a, tb);
   TimelineAddDefaultTransitionCommand fade_in({a}, tb, wipe, TimelineAddDefaultTransitionCommand::kInEdge);
   fade_in.redo_now();
   OLIVE_ASSERT(count() == 2);
+  OLIVE_ASSERT(dynamic_cast<TransitionBlock*>(a->previous()) && a->previous()->length() == preview_in);
 
   fade_in.undo_now();
   again.undo_now();

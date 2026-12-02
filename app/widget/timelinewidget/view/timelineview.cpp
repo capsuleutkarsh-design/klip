@@ -623,7 +623,10 @@ void TimelineView::DrawBlock(QPainter *painter, bool foreground, Block *block, q
             QRectF transition_overlay_rect = r;
 
             qreal transition_overlay_width = TimeToScene(block->length()) * 0.5;
-            if (transition_overlay_out_ && transition_overlay_in_) {
+            if (transition_overlay_length_ > rational()) {
+              // Exact length of the transition that will be created (Effects panel drag)
+              transition_overlay_width = TimeToScene(transition_overlay_length_);
+            } else if (transition_overlay_out_ && transition_overlay_in_) {
               // This is a dual transition, use the smallest width
               Block *other_block = (transition_overlay_out_ == block) ? transition_overlay_in_ : transition_overlay_out_;
 
@@ -809,9 +812,9 @@ void TimelineView::SetBeamCursor(const TimelineCoordinate &coord)
   }
 }
 
-void TimelineView::SetTransitionOverlay(ClipBlock *out, ClipBlock *in)
+void TimelineView::SetTransitionOverlay(ClipBlock *out, ClipBlock *in, const rational &side_length)
 {
-  if (transition_overlay_out_ != out || transition_overlay_in_ != in) {
+  if (transition_overlay_out_ != out || transition_overlay_in_ != in || transition_overlay_length_ != side_length) {
     Track::Type type = Track::kNone;
 
     if (out) {
@@ -823,9 +826,11 @@ void TimelineView::SetTransitionOverlay(ClipBlock *out, ClipBlock *in)
     if (type == this->connected_track_list_->type()) {
       transition_overlay_out_ = out;
       transition_overlay_in_ = in;
+      transition_overlay_length_ = side_length;
     } else {
       transition_overlay_out_ = nullptr;
       transition_overlay_in_ = nullptr;
+      transition_overlay_length_ = rational();
     }
 
     viewport()->update();

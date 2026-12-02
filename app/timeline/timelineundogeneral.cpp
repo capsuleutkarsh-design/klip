@@ -679,6 +679,27 @@ void TimelineAddDefaultTransitionCommand::AdjustClipLength(ClipBlock *c, const r
   lengths_.insert(c, new_len);
 }
 
+rational TimelineAddDefaultTransitionCommand::SideLength(ClipBlock *out, ClipBlock *in, const rational &timebase)
+{
+  rational len = OLIVE_CONFIG("DefaultTransitionLength").value<rational>();
+  auto cap = [&timebase](ClipBlock *c, rational &l) {
+    if (c && l >= c->length() / 2) {
+      l = c->length() / 2 - timebase;
+    }
+  };
+
+  if (out && in) {
+    // Dual transition: half on each side of the cut
+    rational half = len / 2;
+    cap(in, half);
+    cap(out, half);
+    return half;
+  }
+
+  cap(out ? out : in, len);
+  return len;
+}
+
 void TimelineAddDefaultTransitionCommand::ValidateTransitionLength(ClipBlock *c, rational &transition_length)
 {
   rational cur_len = lengths_.value(c, c->length());

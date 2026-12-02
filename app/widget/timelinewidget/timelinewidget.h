@@ -158,7 +158,7 @@ public:
   Track* GetTrackFromReference(const Track::Reference& ref) const;
 
   void SetViewBeamCursor(const TimelineCoordinate& coord);
-  void SetViewTransitionOverlay(ClipBlock *out, ClipBlock *in);
+  void SetViewTransitionOverlay(ClipBlock *out, ClipBlock *in, const rational &side_length = rational());
 
   void SetViewEffectDropTarget(ClipBlock *clip);
 

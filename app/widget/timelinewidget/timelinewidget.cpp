@@ -1229,7 +1229,8 @@ void TimelineWidget::ShowEffectDropPreview(TimelineViewMouseEvent *event)
   event->accept();
   if (d.transition) {
     SetViewEffectDropTarget(nullptr);
-    SetViewTransitionOverlay(d.overlay_out, d.overlay_in);
+    SetViewTransitionOverlay(d.overlay_out, d.overlay_in,
+                             TimelineAddDefaultTransitionCommand::SideLength(d.overlay_out, d.overlay_in, timebase()));
     Core::instance()->ShowStatusBarMessage((d.overlay_out && d.overlay_in)
         ? tr("Drop to add \"%1\" between these clips").arg(d.name)
         : (d.edge == TimelineAddDefaultTransitionCommand::kInEdge
@@ -1837,10 +1838,10 @@ void TimelineWidget::SetViewBeamCursor(const TimelineCoordinate &coord)
   }
 }
 
-void TimelineWidget::SetViewTransitionOverlay(ClipBlock *out, ClipBlock *in)
+void TimelineWidget::SetViewTransitionOverlay(ClipBlock *out, ClipBlock *in, const rational &side_length)
 {
   foreach (TimelineAndTrackView* tview, views_) {
-    tview->view()->SetTransitionOverlay(out, in);
+    tview->view()->SetTransitionOverlay(out, in, side_length);
   }
 }
 

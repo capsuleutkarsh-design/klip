@@ -55,7 +55,8 @@ public:
   void ConnectTrackList(TrackList* list);
 
   void SetBeamCursor(const TimelineCoordinate& coord);
-  void SetTransitionOverlay(ClipBlock *out, ClipBlock *in);
+  /// side_length > 0 draws exactly that much of each clip; otherwise half the shorter clip (transition tool)
+  void SetTransitionOverlay(ClipBlock *out, ClipBlock *in, const rational &side_length = rational());
   /// Outlines the clip an effect will be dropped onto (nullptr clears it)
   void SetEffectDropTarget(ClipBlock *clip);
   void EnableRecordingOverlay(const TimelineCoordinate &coord);
@@ -148,6 +149,7 @@ private:
 
   ClipBlock *transition_overlay_out_;
   ClipBlock *transition_overlay_in_;
+  rational transition_overlay_length_;
 
   ClipBlock *effect_drop_target_;
 

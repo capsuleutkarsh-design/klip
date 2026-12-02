@@ -377,6 +377,11 @@ public:
     edge_(edge)
   {}
 
+  /// How far the transition this command would create extends into each clip at a cut between
+  /// `out` and `in` (either may be null for a cut next to a gap). Same rules as AddTransition(),
+  /// so drag previews show exactly what will be created.
+  static rational SideLength(ClipBlock *out, ClipBlock *in, const rational &timebase);
+
   virtual ~TimelineAddDefaultTransitionCommand() override
   {
     qDeleteAll(commands_);
