@@ -32,6 +32,12 @@
 #include "task/project/saveotio/saveotio.h"
 #include "testutil.h"
 
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h> // HeapValidate; last, its macros clash with OTIO headers
+#endif
+
 
 namespace olive {
 
@@ -59,16 +65,22 @@ static Sequence *AddSequence(Project &project, const QString &name)
   return seq;
 }
 
+// Saves several times, then checks the heap: the old double free didn't always crash at once
 static bool SaveAs(Project &project, const QString &name)
 {
   QString path = QDir::temp().filePath(name);
+  bool ok = true;
+  for (int i = 0; i < 10 && ok; i++) {
+    QFile::remove(path);
+    project.set_filename(path);
+    SaveOTIOTask task(&project);
+    ok = task.Start() && QFile::exists(path);
+  }
   QFile::remove(path);
-  project.set_filename(path);
-  SaveOTIOTask task(&project);
-  bool ok = task.Start();
-  bool exists = QFile::exists(path);
-  QFile::remove(path);
-  return ok && exists;
+#ifdef _WIN32
+  ok = ok && HeapValidate(GetProcessHeap(), 0, nullptr);
+#endif
+  return ok;
 }
 
 

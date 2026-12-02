@@ -21,8 +21,9 @@ endorsed by the Olive Team. Its source code is available under the same GPL v3 l
   [#2342](https://github.com/olive-editor/olive/issues/2342) pausing while frame renders are being cancelled,
   [#2353](https://github.com/olive-editor/olive/issues/2353) node editor drag after its context is removed.
 - OTIO export now keeps transition in/out offsets instead of writing a blank transition.
-- OTIO export no longer frees its OpenTimelineIO objects (a few KB per OTIO save): freeing them
-  corrupted the heap with real projects. See the note in `saveotio.cpp`.
+- OTIO export holds a Retainer on what it writes instead of calling possibly_delete() afterwards:
+  OTIO frees an object when its last Retainer goes, and writing JSON briefly retains it, so the old
+  code freed everything twice. This was the real cause of the OTIO save crashes.
 - Speed/Duration: 0% (freeze frame) with speed and duration linked keeps the clip length instead of
   collapsing it to one frame.
 

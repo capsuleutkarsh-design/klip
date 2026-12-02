@@ -44,11 +44,6 @@ SaveOTIOTask::SaveOTIOTask(Project *project) :
 
 bool SaveOTIOTask::Run()
 {
-  // ponytail: OTIO objects built here are deliberately never freed. Freeing them (possibly_delete)
-  // corrupted the heap with real projects (olive-editor/olive#2354: first a double free of the
-  // collection's timelines, then heap corruption even without it), while pure-OTIO tests free fine,
-  // pointing at an ABI mismatch with the prebuilt OTIO library. The leak is a few KB per OTIO save.
-  // Upgrade path: build OTIO from source with this toolchain, then restore possibly_delete().
   QVector<Sequence*> sequences = project_->root()->ListChildrenOfType<Sequence>();
 
   if (sequences.isEmpty()) {
@@ -65,6 +60,11 @@ bool SaveOTIOTask::Run()
       // Append to list
       serialized.push_back(otio_timeline);
     } else {
+      // Delete all existing timelines
+      foreach (auto s, serialized) {
+        s->possibly_delete();
+      }
+
       // Error out of function
       SetError(tr("Failed to serialize sequence \"%1\"").arg(seq->GetLabel()));
 
@@ -74,15 +74,16 @@ bool SaveOTIOTask::Run()
 
   OTIO::ErrorStatus es;
 
-  if (serialized.size() == 1) {
-    // Serialize timeline on its own
-    auto t = serialized.front();
-    t->to_json_file(project_->filename().toStdString(), &es);
-  } else {
-    // Serialize all into a SerializableCollection
-    auto collection = new OTIO::SerializableCollection("Sequences", serialized);
-    collection->to_json_file(project_->filename().toStdString(), &es);
-  }
+  // OTIO frees an object when its last Retainer is released, and to_json_file() briefly retains
+  // what it writes. Calling possibly_delete() afterwards therefore freed it a second time, which
+  // crashed OTIO saves (olive-editor/olive#2354). Hold a Retainer instead and let it free the tree;
+  // the collection retains its timelines, so they go with it.
+  OTIO::SerializableObject::Retainer<OTIO::SerializableObject> root(
+        serialized.size() == 1
+        ? serialized.front()
+        : new OTIO::SerializableCollection("Sequences", serialized));
+
+  root->to_json_file(project_->filename().toStdString(), &es);
 
   return (es.outcome == OTIO::ErrorStatus::Outcome::OK);
 }
@@ -100,6 +101,7 @@ OTIO::Timeline *SaveOTIOTask::SerializeTimeline(Sequence *sequence)
 
   if (!SerializeTrackList(sequence->track_list(Track::kVideo), otio_timeline, rate)
       || !SerializeTrackList(sequence->track_list(Track::kAudio), otio_timeline, rate)) {
+    otio_timeline->possibly_delete();
     return nullptr;
   }
 
@@ -198,6 +200,7 @@ OTIO::Track *SaveOTIOTask::SerializeTrack(Track *track, double sequence_rate, ra
   return otio_track;
 
 fail:
+  otio_track->possibly_delete();
 
   return nullptr;
 }
@@ -224,6 +227,7 @@ bool SaveOTIOTask::SerializeTrackList(TrackList *list, OTIO::Timeline* otio_time
     otio_timeline->tracks()->append_child(otio_track, &es);
 
     if (es.outcome != OTIO::ErrorStatus::Outcome::OK) {
+      otio_track->possibly_delete();
       return false;
     }
   }
