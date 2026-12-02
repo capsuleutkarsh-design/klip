@@ -264,6 +264,12 @@ void SpeedDurationDialog::accept()
 
 rational SpeedDurationDialog::GetLengthAdjustment(const rational &original_length, double original_speed, double new_speed, const rational &timebase)
 {
+  // 0% is a freeze frame: keep the length. Dividing by it gave infinity, which became a
+  // one-frame clip when speed and duration were linked
+  if (qIsNull(new_speed) || qIsNull(original_speed)) {
+    return original_length;
+  }
+
   return Timecode::snap_time_to_timebase(rational::fromDouble(original_length.toDouble() / new_speed * original_speed), timebase);
 }
 
