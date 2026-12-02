@@ -23,6 +23,8 @@
 #include <QActionGroup>
 #include <QToolBar>
 
+#include "ui/icons/icons.h"
+
 #include <QApplication>
 #include <QDebug>
 #include <QMessageBox>
@@ -165,6 +167,9 @@ void MainWindow::LoadLayout(const MainWindowLayoutInfo &info)
   for (QAction *a : qAsConst(workspace_actions_)) {
     a->setChecked(false);
   }
+
+  // Older layouts dock the Tools panel; the tool strip in each timeline replaces it now
+  tool_panel_->close();
 
   // Layouts saved before a panel existed don't place it, and KDDockWidgets would leave it floating.
   // Dock it where the default layout puts it.
@@ -844,9 +849,10 @@ void MainWindow::CreateWorkspaceBar()
   bar->setObjectName(QStringLiteral("WorkspaceBar"));
   bar->setMovable(false);
   bar->setFloatable(false);
-  bar->setToolButtonStyle(Qt::ToolButtonTextOnly);
+  bar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+  bar->setIconSize(QSize(22, 22));
 
-  // Centered, like Premiere's workspace bar
+  // Centered page bar along the bottom, like Resolve's
   auto spacer = [bar]() {
     QWidget *w = new QWidget(bar);
     w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
@@ -858,7 +864,8 @@ void MainWindow::CreateWorkspaceBar()
   group->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
   const QStringList names = {tr("Editing"), tr("Effects"), tr("Color"), tr("Audio"), tr("Compositing")};
   for (int i = 0; i < kWorkspaceCount; i++) {
-    QAction *a = new QAction(names.at(i), this);
+    const QIcon icons[] = {icon::PageEdit, icon::PageEffects, icon::PageColor, icon::PageAudio, icon::PageCompositing};
+    QAction *a = new QAction(icons[i], names.at(i), this);
     a->setCheckable(true);
     a->setShortcut(QKeySequence(Qt::ALT | Qt::SHIFT | (Qt::Key_1 + i)));
     a->setToolTip(QStringLiteral("%1 (%2)").arg(names.at(i), a->shortcut().toString(QKeySequence::NativeText)));
@@ -870,7 +877,7 @@ void MainWindow::CreateWorkspaceBar()
   }
 
   bar->addWidget(spacer());
-  addToolBar(Qt::TopToolBarArea, bar);
+  addToolBar(Qt::BottomToolBarArea, bar);
 }
 
 void MainWindow::SetDefaultLayout()
@@ -893,18 +900,15 @@ void MainWindow::ApplyWorkspace(int workspace)
   KDDockWidgets::InitialOption top;
   top.preferredSize = QSize(0, centralAreaGeometry().height());
 
-  // Shared bottom row: project panel (with Effects and History tabs), tools, timeline, audio meters
+  // Shared bottom row: project panel (with Effects and History tabs), timeline (tools strip built in), audio meters
   auto bottom_row = [&](int meter_width, bool effects_tab, bool raise_effects) {
     addDockWidget(timeline, KDDockWidgets::Location_OnBottom);
 
     KDDockWidgets::InitialOption o;
-    o.preferredSize = QSize(1, 0);
-    addDockWidget(tool_panel_, KDDockWidgets::Location_OnLeft, timeline, o);
-
     o.preferredSize = QSize(meter_width, 0);
     addDockWidget(audio_monitor_panel_, KDDockWidgets::Location_OnRight, timeline, o);
 
-    addDockWidget(project_panel_, KDDockWidgets::Location_OnLeft, tool_panel_);
+    addDockWidget(project_panel_, KDDockWidgets::Location_OnLeft, timeline);
     if (effects_tab) {
       project_panel_->addDockWidgetAsTab(effects_panel_);
     }

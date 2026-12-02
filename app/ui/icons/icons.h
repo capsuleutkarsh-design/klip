@@ -68,6 +68,11 @@ extern QIcon Image;
 
 // Node Icons
 extern QIcon MiniMap;
+extern QIcon PageEdit;
+extern QIcon PageEffects;
+extern QIcon PageColor;
+extern QIcon PageAudio;
+extern QIcon PageCompositing;
 
 // Triangle Arrows
 extern QIcon TriUp;

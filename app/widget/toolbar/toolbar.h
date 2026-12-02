@@ -55,6 +55,9 @@ public:
    */
   Toolbar(QWidget* parent);
 
+  /// Follow and drive the application-wide tool, snapping and transition choice
+  void ConnectToCore();
+
 public slots:
   /**
    * @brief Set the tool to be displayed as "selected"

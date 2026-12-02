@@ -22,6 +22,9 @@
 
 #include "panel/panelmanager.h"
 #include "panel/project/footagemanagementpanel.h"
+#include "widget/toolbar/toolbar.h"
+
+#include <QVBoxLayout>
 
 namespace olive {
 
@@ -30,6 +33,14 @@ TimelinePanel::TimelinePanel(const QString &name) :
 {
   TimelineWidget* tw = new TimelineWidget(this);
   SetTimeBasedWidget(tw);
+
+  // Tools as a slim strip above the timeline, like Resolve's edit page (the Tools panel is
+  // still in the Window menu for anyone who wants it floating)
+  Toolbar *tools = new Toolbar(tw);
+  tools->setObjectName(QStringLiteral("TimelineToolStrip"));
+  tools->setAttribute(Qt::WA_StyledBackground);
+  tools->ConnectToCore();
+  static_cast<QVBoxLayout*>(tw->layout())->insertWidget(0, tools);
 
   Retranslate();
 

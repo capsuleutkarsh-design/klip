@@ -62,6 +62,11 @@ QIcon icon::Video;
 QIcon icon::Audio;
 QIcon icon::Image;
 QIcon icon::MiniMap;
+QIcon icon::PageEdit;
+QIcon icon::PageEffects;
+QIcon icon::PageColor;
+QIcon icon::PageAudio;
+QIcon icon::PageCompositing;
 QIcon icon::TriUp;
 QIcon icon::TriLeft;
 QIcon icon::TriDown;
@@ -173,6 +178,13 @@ void icon::LoadAll(const QString& theme)
   LockClosed = Create(theme, "lock-closed");
 
   Pencil = Create(theme, "text-edit");
+
+  // KLIP page bar (workspaces); themes without these just show text
+  PageEdit = Create(theme, "page-edit");
+  PageEffects = Create(theme, "page-effects");
+  PageColor = Create(theme, "page-color");
+  PageAudio = Create(theme, "page-audio");
+  PageCompositing = Create(theme, "page-compositing");
   Subtitles = Create(theme, "subtitles");
 }
 

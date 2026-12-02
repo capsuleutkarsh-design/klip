@@ -14,12 +14,12 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-# KLIP Dark has its own palette and stylesheet but reuses Olive Dark's (white) icon set
-set(OLIVE_DARK_PNG ${CMAKE_CURRENT_SOURCE_DIR}/../olive-dark/png)
-file(GLOB ICONS RELATIVE ${OLIVE_DARK_PNG} ${OLIVE_DARK_PNG}/*.png)
+# KLIP Dark's own icon set, drawn by app/packaging/make_icons.py
+set(KLIP_PNG ${CMAKE_CURRENT_SOURCE_DIR}/png)
+file(GLOB ICONS RELATIVE ${KLIP_PNG} ${KLIP_PNG}/*.png)
 set(QRC_BODY "")
 foreach(ICON_FILE ${ICONS})
-  string(APPEND QRC_BODY "<file alias=\"png/${ICON_FILE}\">${OLIVE_DARK_PNG}/${ICON_FILE}</file>\n")
+  string(APPEND QRC_BODY "<file alias=\"png/${ICON_FILE}\">${KLIP_PNG}/${ICON_FILE}</file>\n")
 endforeach()
 foreach(FILE palette.ini style.css check.png close.png close-hover.png)
   string(APPEND QRC_BODY "<file>${FILE}</file>\n")

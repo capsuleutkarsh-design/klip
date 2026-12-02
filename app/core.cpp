@@ -40,6 +40,11 @@
 #include "common/filefunctions.h"
 #include "common/xmlutils.h"
 #include "config/config.h"
+
+#include <QPainter>
+#include <QTabBar>
+#include <kddockwidgets/FrameworkWidgetFactory.h>
+#include <kddockwidgets/private/widgets/FrameWidget_p.h>
 #include "dialog/about/about.h"
 #include "dialog/autorecovery/autorecoverydialog.h"
 #include "dialog/export/export.h"
@@ -79,6 +84,36 @@
 #include "window/mainwindow/mainwindow.h"
 
 namespace olive {
+
+namespace {
+
+class KlipFrameWidget : public KDDockWidgets::FrameWidget
+{
+public:
+  using KDDockWidgets::FrameWidget::FrameWidget;
+
+protected:
+  // No light outline; just a darker header band behind the panel's tabs (Resolve-style)
+  void paintEvent(QPaintEvent *) override
+  {
+    if (QTabBar *bar = findChild<QTabBar*>()) {
+      QPainter p(this);
+      p.fillRect(QRect(0, 0, width(), bar->mapTo(this, QPoint(0, bar->height())).y()),
+                 palette().color(QPalette::Base));
+    }
+  }
+};
+
+class KlipDockWidgetFactory : public KDDockWidgets::DefaultWidgetFactory
+{
+public:
+  KDDockWidgets::Frame *createFrame(QWidget *parent, KDDockWidgets::FrameOptions options) const override
+  {
+    return new KlipFrameWidget(parent, options);
+  }
+};
+
+}
 
 Core* Core::instance_ = nullptr;
 
@@ -760,6 +795,10 @@ void Core::StartGUI(bool full_screen)
   flags |= KDDockWidgets::Config::Flag_AlwaysShowTabs;
   flags |= KDDockWidgets::Config::Flag_AllowReorderTabs;
   config.setFlags(flags);
+
+  // KLIP: panels sit on dark seams (the separators are themed in style.css) instead of
+  // KDDockWidgets' light-grey rounded frame outlines
+  config.setFrameworkWidgetFactory(new KlipDockWidgetFactory());
   config.setAbsoluteWidgetMinSize(QSize(1, 1));
 
   // Create main window and open it

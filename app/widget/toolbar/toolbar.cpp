@@ -20,6 +20,8 @@
 
 #include "toolbar.h"
 
+#include "core.h"
+
 #include <QButtonGroup>
 #include <QEvent>
 #include <QPushButton>
@@ -94,6 +96,20 @@ void Toolbar::changeEvent(QEvent *e)
     UpdateIcons();
   }
   super::changeEvent(e);
+}
+
+void Toolbar::ConnectToCore()
+{
+  SetTool(Core::instance()->tool());
+  SetSnapping(Core::instance()->snapping());
+
+  connect(this, &Toolbar::ToolChanged, Core::instance(), &Core::SetTool);
+  connect(Core::instance(), &Core::ToolChanged, this, &Toolbar::SetTool);
+
+  connect(this, &Toolbar::SnappingChanged, Core::instance(), &Core::SetSnapping);
+  connect(Core::instance(), &Core::SnappingChanged, this, &Toolbar::SetSnapping);
+
+  connect(this, &Toolbar::SelectedTransitionChanged, Core::instance(), &Core::SetSelectedTransitionObject);
 }
 
 void Toolbar::resizeEvent(QResizeEvent *e)
