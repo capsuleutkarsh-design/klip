@@ -57,6 +57,18 @@ class MainWindow : public KDDockWidgets::MainWindow
 {
   Q_OBJECT
 public:
+  /// Premiere-style one-click panel layouts (Window > Workspaces, the workspace bar, Alt+Shift+1-5)
+  enum Workspace {
+    kWorkspaceEditing,
+    kWorkspaceEffects,
+    kWorkspaceColor,
+    kWorkspaceAudio,
+    kWorkspaceCompositing,
+    kWorkspaceCount
+  };
+
+  const QList<QAction*> &WorkspaceActions() const { return workspace_actions_; }
+
   MainWindow(QWidget *parent = nullptr);
 
   virtual ~MainWindow() override;
@@ -106,6 +118,8 @@ public slots:
   void ToggleMaximizedPanel();
 
   void SetDefaultLayout();
+
+  void ApplyWorkspace(int workspace);
 
 protected:
   virtual void showEvent(QShowEvent* e) override;
@@ -160,6 +174,9 @@ private:
   QList<ViewerPanel*> viewer_panels_;
   MulticamPanel *multicam_panel_;
   HistoryPanel *history_panel_;
+
+  void CreateWorkspaceBar();
+  QList<QAction*> workspace_actions_;
 
   EffectsPanel *effects_panel_;
 

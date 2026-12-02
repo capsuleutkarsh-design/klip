@@ -260,6 +260,7 @@ private:
   QAction* sequence_disk_cache_clear_item_;
 
   Menu* window_menu_;
+  QMenu* window_workspaces_menu_;
   QAction* window_menu_separator_;
   QAction* window_maximize_panel_item_;
   QAction* window_reset_layout_item_;

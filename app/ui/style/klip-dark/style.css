@@ -345,3 +345,26 @@ QTabBar::close-button:hover {
   image: url(:/style/klip-dark/close-hover.png);
   background: #E8435F;
 }
+
+/* Workspace bar (Editing / Effects / Color / Audio / Compositing): text tabs like Premiere's */
+QToolBar#WorkspaceBar {
+  background: #141418;
+  border: none;
+  border-bottom: 1px solid #0E0E11;
+  spacing: 6px;
+  padding: 0 8px;
+}
+QToolBar#WorkspaceBar QToolButton {
+  background: transparent;
+  color: #9A9AA6;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 14px;
+}
+QToolBar#WorkspaceBar QToolButton:hover {
+  color: #E8E8EC;
+}
+QToolBar#WorkspaceBar QToolButton:checked {
+  color: #FFFFFF;
+  border-bottom: 2px solid #E8435F;
+}

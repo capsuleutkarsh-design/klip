@@ -190,6 +190,8 @@ MainMenu::MainMenu(MainWindow *parent) :
   window_maximize_panel_item_ = window_menu_->AddItem("maximizepanel", parent, &MainWindow::ToggleMaximizedPanel, tr("`"));
   window_menu_->addSeparator();
   window_reset_layout_item_ = window_menu_->AddItem("resetdefaultlayout", parent, &MainWindow::SetDefaultLayout);
+  window_workspaces_menu_ = window_menu_->addMenu(QString());
+  window_workspaces_menu_->addActions(parent->WorkspaceActions());
 
   //
   // TOOLS MENU
@@ -759,6 +761,7 @@ void MainMenu::Retranslate()
 
   // Window menu
   window_menu_->setTitle(tr("&Window"));
+  window_workspaces_menu_->setTitle(tr("Workspaces"));
   window_maximize_panel_item_->setText(tr("Maximize Panel"));
   window_reset_layout_item_->setText(tr("Reset to Default Layout"));
 

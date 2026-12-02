@@ -26,6 +26,9 @@ endorsed by the Olive Team. Its source code is available under the same GPL v3 l
   (Video Transitions, Video Effects by category, Audio Effects), live search, descriptions on hover.
   Double-click applies to the selected clips; drag an effect onto a clip, or a transition onto either
   end of a clip.
+- **Workspaces** (Premiere-style bar under the menus, Window > Workspaces, Alt+Shift+1-5): Editing,
+  Effects (Effect Controls + curves, Effects column), Color (scopes + Effect Controls column), Audio (wide
+  meters), Compositing (large Node Editor). Window > Reset to Default Layout = Editing.
 - **Built-in export presets**: YouTube 1080p, YouTube 4K, Vertical 9:16 (Reels / TikTok / Shorts, cropped to
   fill), Square 1:1, ProRes Master, EXR Image Sequence (VFX).
 - New KLIP logo and icons (redraw with `python app/packaging/make_logo.py`).

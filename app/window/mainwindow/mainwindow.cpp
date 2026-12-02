@@ -20,6 +20,9 @@
 
 #include "mainwindow.h"
 
+#include <QActionGroup>
+#include <QToolBar>
+
 #include <QApplication>
 #include <QDebug>
 #include <QMessageBox>
@@ -58,6 +61,8 @@ MainWindow::MainWindow(QWidget *parent) :
 #endif
 
   first_show_ = true;
+
+  CreateWorkspaceBar();
 
   // Create and set main menu
   MainMenu* main_menu = new MainMenu(this);
@@ -156,6 +161,10 @@ void MainWindow::LoadLayout(const MainWindowLayoutInfo &info)
 
   const QByteArray state = qUncompress(info.state());
   KDDockWidgets::LayoutSaver().restoreLayout(state);
+
+  for (QAction *a : qAsConst(workspace_actions_)) {
+    a->setChecked(false);
+  }
 
   // Layouts saved before a panel existed don't place it, and KDDockWidgets would leave it floating.
   // Dock it where the default layout puts it.
@@ -829,43 +838,136 @@ void MainWindow::FocusedPanelChanged(PanelWidget *panel)
   }
 }
 
+void MainWindow::CreateWorkspaceBar()
+{
+  QToolBar *bar = new QToolBar(tr("Workspaces"), this);
+  bar->setObjectName(QStringLiteral("WorkspaceBar"));
+  bar->setMovable(false);
+  bar->setFloatable(false);
+  bar->setToolButtonStyle(Qt::ToolButtonTextOnly);
+
+  // Centered, like Premiere's workspace bar
+  auto spacer = [bar]() {
+    QWidget *w = new QWidget(bar);
+    w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    return w;
+  };
+  bar->addWidget(spacer());
+
+  QActionGroup *group = new QActionGroup(this);
+  group->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
+  const QStringList names = {tr("Editing"), tr("Effects"), tr("Color"), tr("Audio"), tr("Compositing")};
+  for (int i = 0; i < kWorkspaceCount; i++) {
+    QAction *a = new QAction(names.at(i), this);
+    a->setCheckable(true);
+    a->setShortcut(QKeySequence(Qt::ALT | Qt::SHIFT | (Qt::Key_1 + i)));
+    a->setToolTip(QStringLiteral("%1 (%2)").arg(names.at(i), a->shortcut().toString(QKeySequence::NativeText)));
+    connect(a, &QAction::triggered, this, [this, i] { ApplyWorkspace(i); });
+    group->addAction(a);
+    bar->addAction(a);
+    addAction(a);   // shortcut works even if the bar is hidden
+    workspace_actions_.append(a);
+  }
+
+  bar->addWidget(spacer());
+  addToolBar(Qt::TopToolBarArea, bar);
+}
+
 void MainWindow::SetDefaultLayout()
 {
-  KDDockWidgets::InitialOption o;
-  o.preferredSize = QSize(0, centralAreaGeometry().height());
+  ApplyWorkspace(kWorkspaceEditing);
+}
 
-  // Top left - Tabify footage viewer, param panel, and node panel
-  addDockWidget(footage_viewer_panel_, KDDockWidgets::Location_OnTop, nullptr, o);
-  footage_viewer_panel_->addDockWidgetAsTab(param_panel_);
-  footage_viewer_panel_->addDockWidgetAsTab(node_panel_);
-  param_panel_->raise();
+void MainWindow::ApplyWorkspace(int workspace)
+{
+  // Start clean: close the standard panels, then dock the ones this workspace uses
+  const QList<PanelWidget*> standard = {footage_viewer_panel_, param_panel_, node_panel_, curve_panel_,
+                                        sequence_viewer_panel_, multicam_panel_, pixel_sampler_panel_,
+                                        project_panel_, tool_panel_, task_man_panel_, audio_monitor_panel_,
+                                        scope_panel_, history_panel_, effects_panel_};
+  for (PanelWidget *p : standard) {
+    p->close();
+  }
 
-  // Top right - sequence viewer
-  addDockWidget(sequence_viewer_panel_, KDDockWidgets::Location_OnRight, footage_viewer_panel_, o);
+  TimelinePanel *timeline = timeline_panels_.first();
+  KDDockWidgets::InitialOption top;
+  top.preferredSize = QSize(0, centralAreaGeometry().height());
 
-  // Bottom center - timelines
-  addDockWidget(timeline_panels_.first(), KDDockWidgets::Location_OnBottom);
+  // Shared bottom row: project panel (with Effects and History tabs), tools, timeline, audio meters
+  auto bottom_row = [&](int meter_width, bool effects_tab, bool raise_effects) {
+    addDockWidget(timeline, KDDockWidgets::Location_OnBottom);
 
-  // Left of timeline - tool panel
-  o.preferredSize = QSize(1, 0);
-  addDockWidget(tool_panel_, KDDockWidgets::Location_OnLeft, timeline_panels_.first(), o);
+    KDDockWidgets::InitialOption o;
+    o.preferredSize = QSize(1, 0);
+    addDockWidget(tool_panel_, KDDockWidgets::Location_OnLeft, timeline, o);
 
-  // Right of timeline - audio monitor
-  o.preferredSize = QSize(320, 0);
-  addDockWidget(audio_monitor_panel_, KDDockWidgets::Location_OnRight, timeline_panels_.first(), o);
+    o.preferredSize = QSize(meter_width, 0);
+    addDockWidget(audio_monitor_panel_, KDDockWidgets::Location_OnRight, timeline, o);
 
-  // Bottom left - project panel
-  addDockWidget(project_panel_, KDDockWidgets::Location_OnLeft, tool_panel_);
-  project_panel_->addDockWidgetAsTab(effects_panel_);
-  project_panel_->addDockWidgetAsTab(history_panel_);
-  project_panel_->raise();
+    addDockWidget(project_panel_, KDDockWidgets::Location_OnLeft, tool_panel_);
+    if (effects_tab) {
+      project_panel_->addDockWidgetAsTab(effects_panel_);
+    }
+    project_panel_->addDockWidgetAsTab(history_panel_);
+    (raise_effects ? static_cast<PanelWidget*>(effects_panel_) : static_cast<PanelWidget*>(project_panel_))->raise();
+  };
 
-  // Hidden panels
-  pixel_sampler_panel_->close();
-  task_man_panel_->close();
-  curve_panel_->close();
-  scope_panel_->close();
-  multicam_panel_->close();
+  // A full-height column on the right edge of the window
+  auto right_column = [&](PanelWidget *p, int width) {
+    KDDockWidgets::InitialOption o;
+    o.preferredSize = QSize(width, 0);
+    addDockWidget(p, KDDockWidgets::Location_OnRight, nullptr, o);
+  };
+
+  switch (workspace) {
+  case kWorkspaceEffects:
+    // Effect Controls + keyframe curves, Program viewer, Effects panel down the right side
+    addDockWidget(param_panel_, KDDockWidgets::Location_OnTop, nullptr, top);
+    param_panel_->addDockWidgetAsTab(curve_panel_);
+    param_panel_->raise();
+    addDockWidget(sequence_viewer_panel_, KDDockWidgets::Location_OnRight, param_panel_, top);
+    bottom_row(200, false, false);
+    right_column(effects_panel_, 340);
+    break;
+  case kWorkspaceColor:
+    // Scopes beside a large Program viewer, Effect Controls (Color Adjust etc.) on the right
+    addDockWidget(scope_panel_, KDDockWidgets::Location_OnTop, nullptr, top);
+    addDockWidget(sequence_viewer_panel_, KDDockWidgets::Location_OnRight, scope_panel_, top);
+    bottom_row(200, true, false);
+    right_column(param_panel_, 380);
+    break;
+  case kWorkspaceAudio:
+    // Effect Controls (volume, pan), Program viewer, wide audio meters
+    addDockWidget(param_panel_, KDDockWidgets::Location_OnTop, nullptr, top);
+    addDockWidget(sequence_viewer_panel_, KDDockWidgets::Location_OnRight, param_panel_, top);
+    bottom_row(480, true, false);
+    break;
+  case kWorkspaceCompositing:
+    // Node Editor front and centre (After Effects / Nuke style), parameters on the right
+    addDockWidget(node_panel_, KDDockWidgets::Location_OnTop, nullptr, top);
+    node_panel_->addDockWidgetAsTab(footage_viewer_panel_);
+    node_panel_->raise();
+    addDockWidget(sequence_viewer_panel_, KDDockWidgets::Location_OnRight, node_panel_, top);
+    bottom_row(200, true, true);
+    right_column(param_panel_, 380);
+    break;
+  case kWorkspaceEditing:
+  default:
+    // Source + Effect Controls + Node Editor, Program viewer, then the editing row
+    addDockWidget(footage_viewer_panel_, KDDockWidgets::Location_OnTop, nullptr, top);
+    footage_viewer_panel_->addDockWidgetAsTab(param_panel_);
+    footage_viewer_panel_->addDockWidgetAsTab(node_panel_);
+    param_panel_->raise();
+    addDockWidget(sequence_viewer_panel_, KDDockWidgets::Location_OnRight, footage_viewer_panel_, top);
+    bottom_row(320, true, false);
+    break;
+  }
+
+  if (workspace >= 0 && workspace < workspace_actions_.size()) {
+    workspace_actions_.at(workspace)->setChecked(true);
+  }
+
+  // Extra folder/viewer panels close; extra timelines tab together
   for (auto it = folder_panels_.cbegin(); it != folder_panels_.cend(); it++) {
     (*it)->close();
   }
