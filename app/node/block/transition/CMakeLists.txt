@@ -16,6 +16,7 @@
 
 add_subdirectory(crossdissolve)
 add_subdirectory(diptocolor)
+add_subdirectory(klip)
 
 set(OLIVE_SOURCES
   ${OLIVE_SOURCES}

@@ -183,6 +183,7 @@ void TransitionBlock::Value(const NodeValueRow &value, const NodeGlobals &global
     }
 
     job.Insert(kCurveInput, value);
+    job.Insert(QStringLiteral("resolution_in"), NodeValue(NodeValue::kVec2, QVector2D(globals.vparams().square_pixel_width(), globals.vparams().height()), this));
 
     double time = globals.time().in().toDouble();
     InsertTransitionTimes(&job, time);

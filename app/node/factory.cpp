@@ -29,6 +29,7 @@
 #include "block/subtitle/subtitle.h"
 #include "block/transition/crossdissolve/crossdissolvetransition.h"
 #include "block/transition/diptocolor/diptocolortransition.h"
+#include "block/transition/klip/kliptransitions.h"
 #include "color/displaytransform/displaytransform.h"
 #include "color/ociogradingtransformlinear/ociogradingtransformlinear.h"
 #include "distort/cornerpin/cornerpindistortnode.h"
@@ -310,6 +311,28 @@ Node *NodeFactory::CreateFromFactoryIndex(const NodeFactory::InternalID &id)
   case kMulticamNode:
     return new MultiCamNode();
 
+  case kKlipWipeTransition:
+    return new KlipWipeTransition();
+  case kKlipSlideTransition:
+    return new KlipSlideTransition();
+  case kKlipIrisTransition:
+    return new KlipIrisTransition();
+  case kKlipClockWipeTransition:
+    return new KlipClockWipeTransition();
+  case kKlipZoomTransition:
+    return new KlipZoomTransition();
+  case kKlipBlurDissolveTransition:
+    return new KlipBlurDissolveTransition();
+  case kKlipWhipPanTransition:
+    return new KlipWhipPanTransition();
+  case kKlipGlitchTransition:
+    return new KlipGlitchTransition();
+  case kKlipSpinTransition:
+    return new KlipSpinTransition();
+  case kKlipLightLeakTransition:
+    return new KlipLightLeakTransition();
+  case kKlipLumaFadeTransition:
+    return new KlipLumaFadeTransition();
   case kInternalNodeCount:
     break;
   }

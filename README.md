@@ -10,6 +10,9 @@ endorsed by the Olive Team. Its source code is available under the same GPL v3 l
 
 ## Changes from Olive
 - Renamed to KLIP Video Editor (app name, window title, `klip.exe`, About box). Earlier name: Prismatte.
+- **Transitions pack** (11 new, each with settings and an audio crossfade): Wipe, Slide (push / slide in /
+  slide out), Iris (circle / diamond / square), Clock Wipe, Zoom, Blur Dissolve, Whip Pan, Glitch, Spin,
+  Light Leak, Luma Fade. Code in `app/node/block/transition/klip/`, shaders in `app/shaders/klip_*.frag`.
 - New KLIP logo and icons (redraw with `python app/packaging/make_logo.py`).
 - Automatic crash reporting to Olive's servers is disabled.
 - Crash fixes for these Olive issues:

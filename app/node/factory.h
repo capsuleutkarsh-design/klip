@@ -83,6 +83,17 @@ public:
     kMulticamNode,
 
     // Count value
+    kKlipWipeTransition,
+    kKlipSlideTransition,
+    kKlipIrisTransition,
+    kKlipClockWipeTransition,
+    kKlipZoomTransition,
+    kKlipBlurDissolveTransition,
+    kKlipWhipPanTransition,
+    kKlipGlitchTransition,
+    kKlipSpinTransition,
+    kKlipLightLeakTransition,
+    kKlipLumaFadeTransition,
     kInternalNodeCount
   };
 
