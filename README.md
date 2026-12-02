@@ -1,3 +1,5 @@
+<img src="prismatte-logo.png" width="128" alt="Prismatte logo">
+
 # Prismatte
 
 Prismatte is a free, open source non-linear video editor for VFX work.
@@ -8,6 +10,7 @@ endorsed by the Olive Team. Its source code is available under the same GPL v3 l
 
 ## Changes from Olive
 - Renamed to Prismatte (app name, window title, executable, About box).
+- New Prismatte logo and icons (redraw with `python app/packaging/make_logo.py`).
 - Automatic crash reporting to Olive's servers is disabled.
 
 ## Building on Windows
