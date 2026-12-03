@@ -1,13 +1,13 @@
 """Draws the KLIP Video Editor logo and writes every icon file the app uses.
 
 Run from the repo root:  python app/packaging/make_logo.py
-Design: a bold K on a dark tile. The upright is a film strip (sprocket holes), the arms are a
-warm gradient cut clean by a diagonal razor slice: a clip.
+Design ("Timeline Clips"): a K on a dark tile. The upright is a coral bar, the two arms are
+timeline clips (teal and amber), and a white playhead with its handle runs through them.
 """
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 S = 1024  # master size; everything is drawn here and scaled down
-ORANGE, MAGENTA = (255, 138, 30), (255, 46, 136)
+CORAL, TEAL, AMBER = (232, 67, 95), (56, 196, 180), (255, 184, 64)
 
 
 def lerp(a, b, t):
@@ -36,39 +36,34 @@ def logo():
     # Tile
     tile = Image.new("L", (S, S), 0)
     ImageDraw.Draw(tile).rounded_rectangle((40, 40, S - 40, S - 40), radius=210, fill=255)
-    img.paste(gradient(S, (30, 30, 38), (12, 12, 16)), mask=tile)
+    img.paste(gradient(S, (30, 32, 40), (16, 17, 22)), mask=tile)
 
-    # Arms of the K (upper and lower diagonals), as one mask
-    arms = Image.new("L", (S, S), 0)
-    d = ImageDraw.Draw(arms)
-    d.polygon([(400, 512), (640, 200), (800, 200), (520, 560)], fill=255)   # upper arm
-    d.polygon([(470, 500), (560, 470), (800, 824), (640, 824)], fill=255)   # lower arm
+    def layer(color, mask):
+        nonlocal img
+        rgba = Image.new("RGBA", (S, S), color + (255,))
+        rgba.putalpha(mask)
+        img = Image.alpha_composite(img, rgba)
 
-    # Razor slice: a thin diagonal gap through both arms
-    cut = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(cut).polygon([(330, 700), (860, 310), (880, 340), (350, 730)], fill=255)
-    arms = ImageChops.subtract(arms, cut)
+    # Upright: coral bar
+    bar = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(bar).rounded_rectangle((290, 240, 400, 784), radius=40, fill=255)
+    layer(CORAL, bar)
 
-    # Soft glow under the arms, then the gradient arms
-    glow = Image.new("RGBA", (S, S), MAGENTA + (0,))
-    glow.putalpha(arms.filter(ImageFilter.GaussianBlur(30)).point(lambda v: v * 0.55))
-    img = Image.alpha_composite(img, glow)
-    arms_rgba = diag_gradient(ORANGE, MAGENTA).convert("RGBA")
-    arms_rgba.putalpha(arms)
-    img = Image.alpha_composite(img, arms_rgba)
+    # Arms: two clips leaving the bar's middle, rotated up (teal) and down (amber)
+    def clip(angle):
+        m = Image.new("L", (S, S), 0)
+        ImageDraw.Draw(m).rounded_rectangle((430, 452, 820, 572), radius=44, fill=255)
+        return m.rotate(angle, center=(430, 512), resample=Image.BICUBIC)
 
-    # Upright: a film strip with sprocket holes
-    strip = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(strip).rounded_rectangle((230, 200, 400, 824), radius=26, fill=255)
-    holes = Image.new("L", (S, S), 0)
-    hd = ImageDraw.Draw(holes)
-    for y in range(236, 800, 82):
-        hd.rounded_rectangle((252, y, 286, y + 44), radius=8, fill=255)
-        hd.rounded_rectangle((344, y, 378, y + 44), radius=8, fill=255)
-    strip = ImageChops.subtract(strip, holes)
-    white = Image.new("RGBA", (S, S), (245, 245, 250, 255))
-    white.putalpha(strip)
-    img = Image.alpha_composite(img, white)
+    layer(TEAL, clip(42))
+    layer(AMBER, clip(-42))
+
+    # Playhead: line with a triangular handle on top
+    head = Image.new("L", (S, S), 0)
+    hd = ImageDraw.Draw(head)
+    hd.rectangle((604, 170, 622, 854), fill=255)
+    hd.polygon([(583, 150), (643, 150), (613, 196)], fill=255)
+    layer((245, 245, 250), head)
     return img
 
 
