@@ -54,7 +54,8 @@ TimeRuler::TimeRuler(bool text_visible, bool cache_status_visible, QWidget* pare
   UpdateHeight();
 
   // Force update if the default timecode display mode changes
-  connect(Core::instance(), &Core::TimecodeDisplayChanged, this, static_cast<void (TimeRuler::*)()>(&TimeRuler::update));
+  // A QGraphicsView repaints through its viewport; update() on the view itself does nothing visible
+  connect(Core::instance(), &Core::TimecodeDisplayChanged, this, [this] { viewport()->update(); });
 
   // Connect context menu
   connect(this, &TimeRuler::customContextMenuRequested, this, &TimeRuler::ShowContextMenu);

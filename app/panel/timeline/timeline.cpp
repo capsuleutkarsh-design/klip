@@ -30,6 +30,7 @@
 #include <QVBoxLayout>
 #include <cmath>
 
+#include "core.h"
 #include "ui/icons/icons.h"
 
 namespace olive {
@@ -81,6 +82,31 @@ TimelinePanel::TimelinePanel(const QString &name) :
   zoom_in->setIcon(icon::ZoomIn);
   zoom_in->setToolTip(tr("Zoom In (=)"));
   connect(zoom_in, &QPushButton::clicked, tw, &TimeBasedWidget::ZoomIn);
+  // One click between timecode and frame numbers (the View menu still has every mode)
+  QPushButton *time_mode = new QPushButton(strip);
+  time_mode->setToolTip(tr("Show times as timecode or as frame numbers"));
+  time_mode->setObjectName(QStringLiteral("TimeModeButton"));
+  time_mode->setIcon(icon::Clock);
+  time_mode->setCursor(Qt::PointingHandCursor);
+  auto update_time_mode = [this, time_mode] {
+    time_mode->setText(Core::instance()->GetTimecodeDisplay() == Timecode::kFrames ? tr("Frames") : tr("Timecode"));
+  };
+  update_time_mode();
+  connect(Core::instance(), &Core::TimecodeDisplayChanged, time_mode, update_time_mode);
+  connect(time_mode, &QPushButton::clicked, this, [] {
+    // Remember which timecode style was in use so switching back restores it
+    static Timecode::Display last_timecode = Timecode::kTimecodeNonDropFrame;
+    Timecode::Display now = Core::instance()->GetTimecodeDisplay();
+    if (now == Timecode::kFrames) {
+      Core::instance()->SetTimecodeDisplay(last_timecode);
+    } else {
+      last_timecode = now;
+      Core::instance()->SetTimecodeDisplay(Timecode::kFrames);
+    }
+  });
+  strip_layout->addWidget(time_mode);
+  strip_layout->addSpacing(fontMetrics().height() / 2);
+
   strip_layout->addWidget(zoom_out);
   strip_layout->addWidget(zoom);
   strip_layout->addWidget(zoom_in);

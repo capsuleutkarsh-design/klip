@@ -454,3 +454,19 @@ QFrame[frameShape="5"] {
 olive--ConfigDialogBase QListWidget::item {
   padding: 6px 10px;
 }
+
+/* Timecode / Frames switch in the timeline strip: a visible pill button */
+#TimelineToolStrip QPushButton#TimeModeButton {
+  background: #333338;
+  border: 1px solid #4A4A52;
+  border-radius: 11px;
+  padding: 3px 12px 3px 8px;
+  color: #E4E4E8;
+}
+#TimelineToolStrip QPushButton#TimeModeButton:hover {
+  background: #3C3C43;
+  border-color: #E8435F;
+}
+#TimelineToolStrip QPushButton#TimeModeButton:pressed {
+  background: #2A2A2E;
+}

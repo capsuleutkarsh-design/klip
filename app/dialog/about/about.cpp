@@ -27,8 +27,6 @@
 
 #include "common/qtutils.h"
 #include "config/config.h"
-#include "patreon.h"
-#include "scrollinglabel.h"
 
 namespace olive {
 
@@ -59,13 +57,12 @@ AboutDialog::AboutDialog(bool welcome_dialog, QWidget *parent) :
       new QLabel(QStringLiteral("<html><head/><body>"
                                 "<p><b>%1</b> %2</p>" // AppName (version identifier)
                                 "<p>%3</p>" // First statement
-                                "<p>Based on <a href=\"https://www.olivevideoeditor.org/\">Olive Video Editor</a> "
-                                "by the Olive Team (<a href=\"https://github.com/olive-editor/olive\">source</a>).<br>"
-                                "Modified by Utkarsh, 2026.</p>"
+                                "<p>Made by Utkarsh, 2026.</p>"
+                                "<p><span style=\"color: gray;\">Based on Olive Video Editor by the Olive Team.</span></p>"
                                 "</body></html>").arg(QApplication::applicationName(),
                                                       QApplication::applicationVersion(),
-                                                      tr("%1 is a free open source non-linear video editor. "
-                                                         "This software is licensed under the GNU GPL Version 3.")
+                                                      tr("%1 is a free, open source video editor for editing and VFX. "
+                                                         "Licensed under the GNU GPL Version 3.")
                                                         .arg(QApplication::applicationName())));
 
   // Set text formatting
@@ -78,34 +75,6 @@ AboutDialog::AboutDialog(bool welcome_dialog, QWidget *parent) :
   horiz_layout->addWidget(label);
 
   layout->addLayout(horiz_layout);
-
-  // Patrons where possible
-  layout->addWidget(new QLabel());
-
-  QString opening_statement;
-
-  if (welcome_dialog || patrons.isEmpty()) {
-    opening_statement = tr("<b>%1 is built on Olive, which relies on support from the community to continue its development.</b>")
-                          .arg(QApplication::applicationName());
-  } else {
-    opening_statement = tr("Olive wouldn't be possible without the support of gracious donations from the following people.");
-  }
-
-  QLabel* support_lbl = new QLabel(tr("<html>%1 "
-                                        "If you like this project, please consider making a "
-                                        "<a href='https://olivevideoeditor.org/donate.php'>one-time donation</a> or "
-                                        "<a href='https://www.patreon.com/olivevideoeditor'>pledging monthly</a> to "
-                                        "support its development.</html>").arg(opening_statement));
-  support_lbl->setWordWrap(true);
-  support_lbl->setAlignment(Qt::AlignCenter);
-  support_lbl->setOpenExternalLinks(true);
-  layout->addWidget(support_lbl);
-
-  if (!patrons.isEmpty()) {
-    ScrollingLabel* scroll = new ScrollingLabel(patrons);
-    scroll->StartAnimating();
-    layout->addWidget(scroll);
-  }
 
   layout->addWidget(new QLabel());
 
