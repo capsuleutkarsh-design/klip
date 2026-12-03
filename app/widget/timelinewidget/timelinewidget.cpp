@@ -58,6 +58,7 @@
 #include "widget/menu/menu.h"
 #include "widget/menu/menushared.h"
 #include "widget/nodeparamview/nodeparamview.h"
+#include "ui/icons/icons.h"
 #include "widget/timeruler/timeruler.h"
 
 namespace olive {
@@ -95,6 +96,11 @@ TimelineWidget::TimelineWidget(QWidget *parent) :
 
   view_splitter_ = new QSplitter(Qt::Vertical);
   vert_layout->addWidget(view_splitter_);
+
+  // KLIP: drop-zone message while there's no sequence or it's still empty
+  empty_state_ = new EmptyStateOverlay(view_splitter_, true);
+  empty_state_->SetFramed(true);
+  QMetaObject::invokeMethod(this, &TimelineWidget::UpdateEmptyState, Qt::QueuedConnection);
 
   // Video view
   views_.append(AddTimelineAndTrackView(Qt::AlignBottom));
@@ -283,6 +289,23 @@ void TimelineWidget::ScaleChangedEvent(const double &scale)
   }
 }
 
+void TimelineWidget::UpdateEmptyState()
+{
+  if (!GetConnectedNode()) {
+    empty_state_->SetOpaque(true);
+    empty_state_->SetContent(icon::Sequence, tr("No sequence open"),
+                             tr("Double-click a sequence in the Project panel, or drop clips here to make one"));
+    empty_state_->show();
+  } else if (GetConnectedNode()->GetLength().isNull()) {
+    empty_state_->SetOpaque(false);
+    empty_state_->SetContent(QIcon(), tr("Drag and drop clips here to begin editing"), QString());
+    empty_state_->show();
+  } else {
+    empty_state_->hide();
+  }
+  empty_state_->raise();
+}
+
 void TimelineWidget::ConnectNodeEvent(ViewerOutput *n)
 {
   Sequence* s = static_cast<Sequence*>(n);
@@ -291,6 +314,8 @@ void TimelineWidget::ConnectNodeEvent(ViewerOutput *n)
   connect(s, &Sequence::TrackRemoved, this, &TimelineWidget::RemoveTrack);
   connect(s, &Sequence::FrameRateChanged, this, &TimelineWidget::FrameRateChanged);
   connect(s, &Sequence::SampleRateChanged, this, &TimelineWidget::SampleRateChanged);
+  connect(s, &Sequence::LengthChanged, this, &TimelineWidget::UpdateEmptyState);
+  QMetaObject::invokeMethod(this, &TimelineWidget::UpdateEmptyState, Qt::QueuedConnection);
 
   connect(timecode_label_, &RationalSlider::ValueChanged, s, &Sequence::SetPlayhead);
   connect(s, &Sequence::PlayheadChanged, timecode_label_, &RationalSlider::SetValue);
@@ -325,6 +350,8 @@ void TimelineWidget::DisconnectNodeEvent(ViewerOutput *n)
   disconnect(s, &Sequence::TrackRemoved, this, &TimelineWidget::RemoveTrack);
   disconnect(s, &Sequence::FrameRateChanged, this, &TimelineWidget::FrameRateChanged);
   disconnect(s, &Sequence::SampleRateChanged, this, &TimelineWidget::SampleRateChanged);
+  disconnect(s, &Sequence::LengthChanged, this, &TimelineWidget::UpdateEmptyState);
+  QMetaObject::invokeMethod(this, &TimelineWidget::UpdateEmptyState, Qt::QueuedConnection);
 
   disconnect(timecode_label_, &RationalSlider::ValueChanged, s, &Sequence::SetPlayhead);
 

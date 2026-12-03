@@ -28,6 +28,7 @@
 
 #include "node/project.h"
 #include "projectviewmodel.h"
+#include "ui/emptystate.h"
 #include "widget/projectexplorer/projectexplorericonview.h"
 #include "widget/projectexplorer/projectexplorerlistview.h"
 #include "widget/projectexplorer/projectexplorertreeview.h"
@@ -153,6 +154,8 @@ private:
 
   QStackedWidget* stacked_widget_;
 
+  EmptyStateOverlay *empty_state_;
+
   ProjectExplorerNavigation* nav_bar_;
 
   ProjectExplorerIconView* icon_view_;
@@ -167,6 +170,8 @@ private:
   QVector<Node*> context_menu_items_;
 
 private slots:
+  void UpdateEmptyState();
+
   void ViewEmptyAreaDoubleClickedSlot();
 
   void ItemDoubleClickedSlot(const QModelIndex& index);

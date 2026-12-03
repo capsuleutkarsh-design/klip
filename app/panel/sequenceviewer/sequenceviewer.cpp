@@ -19,6 +19,7 @@
 ***/
 
 #include "sequenceviewer.h"
+#include "ui/icons/icons.h"
 #include "panel/timeline/timeline.h"
 
 namespace olive {
@@ -28,6 +29,9 @@ SequenceViewerPanel::SequenceViewerPanel() :
 {
   // Set strings
   Retranslate();
+
+  GetViewerWidget()->SetEmptyState(icon::Sequence, tr("No sequence open"), tr("Open a sequence to preview it here"),
+                                   tr("Sequence empty"), tr("Drop clips on the timeline to preview them here"));
 }
 
 void SequenceViewerPanel::StartCapture(const TimeRange &time, const Track::Reference &track)

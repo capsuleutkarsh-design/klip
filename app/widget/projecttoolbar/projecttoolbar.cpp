@@ -52,6 +52,16 @@ ProjectToolbar::ProjectToolbar(QWidget *parent) :
   connect(search_field_, &QLineEdit::textChanged, this, &ProjectToolbar::SearchChanged);
   layout->addWidget(search_field_);
 
+  new_bin_button_ = new QPushButton();
+  new_bin_button_->setStyleSheet(QStringLiteral("padding: 4px 9px;"));
+  connect(new_bin_button_, &QPushButton::clicked, this, &ProjectToolbar::NewBinClicked);
+  layout->addWidget(new_bin_button_);
+
+  import_button_ = new QPushButton();
+  import_button_->setStyleSheet(QStringLiteral("padding: 4px 9px;"));
+  connect(import_button_, &QPushButton::clicked, this, &ProjectToolbar::ImportClicked);
+  layout->addWidget(import_button_);
+
   tree_button_ = new QPushButton();
   tree_button_->setCheckable(true);
   connect(tree_button_, &QPushButton::clicked, this, &ProjectToolbar::ViewButtonClicked);
@@ -110,6 +120,11 @@ void ProjectToolbar::Retranslate()
   save_button_->setToolTip(tr("Save Project"));
 
   search_field_->setPlaceholderText(tr("Search media, markers, etc."));
+
+  new_bin_button_->setText(tr("New Bin"));
+  new_bin_button_->setToolTip(tr("Create a folder (bin) in the project"));
+  import_button_->setText(tr("Import"));
+  import_button_->setToolTip(tr("Import media files (Ctrl+I)"));
 
   tree_button_->setToolTip(tr("Tree View"));
   list_button_->setToolTip(tr("List View"));

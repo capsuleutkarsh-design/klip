@@ -243,6 +243,9 @@ void ViewerWidget::ConnectNodeEvent(ViewerOutput *n)
 
 void ViewerWidget::DisconnectNodeEvent(ViewerOutput *n)
 {
+  // Runs after the node is actually disconnected
+  QMetaObject::invokeMethod(this, &ViewerWidget::UpdateEmptyState, Qt::QueuedConnection);
+
   PauseInternal();
 
   disconnect(n, &ViewerOutput::SizeChanged, this, &ViewerWidget::SetViewerResolution);
@@ -1778,8 +1781,43 @@ void ViewerWidget::SetViewerPixelAspect(const rational &ratio)
   }
 }
 
+void ViewerWidget::SetEmptyState(const QIcon &icon, const QString &no_node_title, const QString &no_node_hint,
+                                 const QString &empty_title, const QString &empty_hint)
+{
+  if (!empty_state_) {
+    empty_state_ = new EmptyStateOverlay(sizer_);
+  }
+  empty_icon_ = icon;
+  no_node_title_ = no_node_title;
+  no_node_hint_ = no_node_hint;
+  empty_title_ = empty_title;
+  empty_hint_ = empty_hint;
+  UpdateEmptyState();
+}
+
+void ViewerWidget::UpdateEmptyState()
+{
+  if (!empty_state_) {
+    return;
+  }
+
+  if (!GetConnectedNode()) {
+    empty_state_->SetContent(empty_icon_, no_node_title_, no_node_hint_);
+    empty_state_->show();
+    empty_state_->raise();
+  } else if (!empty_title_.isEmpty() && GetConnectedNode()->GetLength().isNull()) {
+    empty_state_->SetContent(empty_icon_, empty_title_, empty_hint_);
+    empty_state_->show();
+    empty_state_->raise();
+  } else {
+    empty_state_->hide();
+  }
+}
+
 void ViewerWidget::LengthChangedSlot(const rational &length)
 {
+  QMetaObject::invokeMethod(this, &ViewerWidget::UpdateEmptyState, Qt::QueuedConnection);
+
   if (last_length_ != length) {
     controls_->SetEndTime(length);
     UpdateMinimumScale();

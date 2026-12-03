@@ -19,6 +19,7 @@
 ***/
 
 #include "projectexplorer.h"
+#include "ui/icons/icons.h"
 
 #include <QDebug>
 #include <QDesktopServices>
@@ -49,6 +50,8 @@ ProjectExplorer::ProjectExplorer(QWidget *parent) :
   QWidget(parent),
   model_(this)
 {
+  QMetaObject::invokeMethod(this, &ProjectExplorer::UpdateEmptyState, Qt::QueuedConnection);
+
   // Create layout
   QVBoxLayout* layout = new QVBoxLayout(this);
   layout->setSpacing(0);
@@ -63,6 +66,13 @@ ProjectExplorer::ProjectExplorer(QWidget *parent) :
   // Set up stacked widget
   stacked_widget_ = new QStackedWidget(this);
   layout->addWidget(stacked_widget_);
+
+  // KLIP: friendly message while the project has no media
+  empty_state_ = new EmptyStateOverlay(stacked_widget_);
+  empty_state_->SetContent(icon::Folder, tr("Import media to begin"), tr("Drag files here, or press Ctrl+I"));
+  connect(&model_, &QAbstractItemModel::rowsInserted, this, &ProjectExplorer::UpdateEmptyState);
+  connect(&model_, &QAbstractItemModel::rowsRemoved, this, &ProjectExplorer::UpdateEmptyState);
+  connect(&model_, &QAbstractItemModel::modelReset, this, &ProjectExplorer::UpdateEmptyState);
 
   // Set up sort filter proxy model
   sort_model_.setSourceModel(&model_);
@@ -254,6 +264,12 @@ void ProjectExplorer::UpdateNavBarText()
 QAbstractItemView *ProjectExplorer::CurrentView() const
 {
   return static_cast<QAbstractItemView*>(stacked_widget_->currentWidget());
+}
+
+void ProjectExplorer::UpdateEmptyState()
+{
+  empty_state_->setVisible(model_.rowCount(QModelIndex()) == 0);
+  empty_state_->raise();
 }
 
 void ProjectExplorer::ViewEmptyAreaDoubleClickedSlot()

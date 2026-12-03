@@ -35,6 +35,7 @@
 #include "render/previewautocacher.h"
 #include "viewerdisplay.h"
 #include "viewersizer.h"
+#include "ui/emptystate.h"
 #include "viewerwindow.h"
 #include "widget/playbackcontrols/playbackcontrols.h"
 #include "widget/timebased/timebasedwidget.h"
@@ -131,6 +132,10 @@ public:
   }
 
   void ConnectMulticamWidget(MulticamWidget *p);
+
+  /// Message shown while nothing is connected, and (if empty_title is set) while it has zero length
+  void SetEmptyState(const QIcon &icon, const QString &no_node_title, const QString &no_node_hint,
+                     const QString &empty_title = QString(), const QString &empty_hint = QString());
 
 public slots:
   void Play(bool in_to_out_only);
@@ -278,6 +283,11 @@ private:
 
   ViewerSizer* sizer_;
 
+  // KLIP: "nothing to preview" message over the picture area
+  EmptyStateOverlay *empty_state_ = nullptr;
+  QIcon empty_icon_;
+  QString no_node_title_, no_node_hint_, empty_title_, empty_hint_;
+
   int playback_speed_;
 
   rational last_time_;
@@ -348,6 +358,8 @@ private:
   MulticamWidget *multicam_panel_;
 
 private slots:
+  void UpdateEmptyState();
+
   void PlaybackTimerUpdate();
 
   void LengthChangedSlot(const rational& length);

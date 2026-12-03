@@ -113,28 +113,28 @@ QPushButton:disabled {
   border-color: #333338;
 }
 /* Icon-only buttons (tools, transport, project toolbar): flat like Resolve, no boxes */
-olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, olive--Toolbar QPushButton, olive--PlaybackControls QPushButton, olive--ProjectToolbar QPushButton {
+olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, #TimelineToolStrip QPushButton, olive--Toolbar QPushButton, olive--PlaybackControls QPushButton, olive--ProjectToolbar QPushButton {
   padding: 4px;
   background: transparent;
   border: none;
   border-radius: 4px;
 }
-olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, olive--Toolbar QPushButton:hover, olive--PlaybackControls QPushButton:hover, olive--ProjectToolbar QPushButton:hover {
+olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, #TimelineToolStrip QPushButton, olive--Toolbar QPushButton:hover, olive--PlaybackControls QPushButton:hover, olive--ProjectToolbar QPushButton:hover {
   background: #333338;
 }
-olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, olive--Toolbar QPushButton:pressed, olive--PlaybackControls QPushButton:pressed, olive--ProjectToolbar QPushButton:pressed {
+olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, #TimelineToolStrip QPushButton, olive--Toolbar QPushButton:pressed, olive--PlaybackControls QPushButton:pressed, olive--ProjectToolbar QPushButton:pressed {
   background: #2A2A2E;
 }
-olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, olive--Toolbar QPushButton:checked, olive--PlaybackControls QPushButton:checked, olive--ProjectToolbar QPushButton:checked {
+olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, #TimelineToolStrip QPushButton, olive--Toolbar QPushButton:checked, olive--PlaybackControls QPushButton:checked, olive--ProjectToolbar QPushButton:checked {
   background: #45454C;
   border-bottom: 2px solid #E8435F;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
-olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, olive--Toolbar QPushButton:checked:hover, olive--PlaybackControls QPushButton:checked:hover, olive--ProjectToolbar QPushButton:checked:hover {
+olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, #TimelineToolStrip QPushButton, olive--Toolbar QPushButton:checked:hover, olive--PlaybackControls QPushButton:checked:hover, olive--ProjectToolbar QPushButton:checked:hover {
   background: #4A4A52;
 }
-olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, olive--Toolbar QPushButton:disabled, olive--PlaybackControls QPushButton:disabled, olive--ProjectToolbar QPushButton:disabled {
+olive--NodeViewToolBar QPushButton, olive--NodeParamViewKeyframeControl QPushButton, #TimelineToolStrip QPushButton, olive--Toolbar QPushButton:disabled, olive--PlaybackControls QPushButton:disabled, olive--ProjectToolbar QPushButton:disabled {
   background: transparent;
   border: none;
 }

@@ -52,6 +52,8 @@ ProjectPanel::ProjectPanel(const QString &unique_name) :
   connect(toolbar, &ProjectToolbar::NewClicked, this, &ProjectPanel::ShowNewMenu);
   connect(toolbar, &ProjectToolbar::OpenClicked, Core::instance(), &Core::OpenProject);
   connect(toolbar, &ProjectToolbar::SaveClicked, this, &ProjectPanel::SaveConnectedProject);
+  connect(toolbar, &ProjectToolbar::ImportClicked, Core::instance(), &Core::DialogImportShow);
+  connect(toolbar, &ProjectToolbar::NewBinClicked, Core::instance(), &Core::CreateNewFolder);
 
   // Set up main explorer object
   explorer_ = new ProjectExplorer(this);

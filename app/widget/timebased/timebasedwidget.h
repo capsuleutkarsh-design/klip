@@ -174,6 +174,9 @@ protected slots:
 signals:
   void TimebaseChanged(const rational&);
 
+  /// Horizontal zoom (pixels per second) changed
+  void ScaleChanged(double scale);
+
   void ConnectedNodeChanged(ViewerOutput* old, ViewerOutput* now);
 
 protected slots:

@@ -29,6 +29,8 @@ set(OLIVE_SOURCES
   ui/colorcoding.cpp
   ui/darktitlebars.cpp
   ui/darktitlebars.h
+  ui/emptystate.cpp
+  ui/emptystate.h
   ui/colorcoding.h
   ui/humanstrings.cpp
   ui/humanstrings.h

@@ -38,14 +38,19 @@ TrackViewItem::TrackViewItem(Track* track, QWidget *parent) :
   QWidget(parent),
   track_(track)
 {
+  // KLIP: colour strip on the left (painted), big short name, flat lock / mute buttons
   QHBoxLayout* layout = new QHBoxLayout(this);
-  layout->setSpacing(0);
-  layout->setContentsMargins(0, 0, 0, 0);
+  layout->setSpacing(2);
+  layout->setContentsMargins(fontMetrics().height() / 4 + 8, 0, 4, 0);
 
   stack_ = new QStackedWidget();
   layout->addWidget(stack_);
 
   label_ = new ClickableLabel();
+  QFont label_font = label_->font();
+  label_font.setBold(true);
+  label_font.setPointSizeF(label_font.pointSizeF() * 1.15);
+  label_->setFont(label_font);
   connect(label_, &ClickableLabel::MouseDoubleClicked, this, &TrackViewItem::LabelClicked);
   connect(track_, &Track::LabelChanged, this, &TrackViewItem::UpdateLabel);
   connect(track_, &Track::IndexChanged, this, &TrackViewItem::UpdateLabel);
@@ -57,22 +62,25 @@ TrackViewItem::TrackViewItem(Track* track, QWidget *parent) :
   connect(line_edit_, &FocusableLineEdit::Cancelled, this, &TrackViewItem::LineEditCancelled);
   stack_->addWidget(line_edit_);
 
-  mute_button_ = CreateMSLButton(Qt::red);
+  lock_button_ = CreateMSLButton(QColor(0x55, 0x55, 0x5C));
+  lock_button_->setChecked(track->IsLocked());
+  lock_button_->setToolTip(tr("Lock track"));
+  UpdateLockButton(track->IsLocked());
+  connect(lock_button_, &QPushButton::toggled, track_, &Track::SetLocked);
+  connect(lock_button_, &QPushButton::toggled, this, &TrackViewItem::UpdateLockButton);
+  layout->addWidget(lock_button_);
+
+  const bool audio = track_->type() == Track::kAudio;
+  mute_button_ = CreateMSLButton(audio ? QColor(0xE5, 0x48, 0x4D) : QColor(0x55, 0x55, 0x5C));
+  mute_button_->setToolTip(audio ? tr("Mute track") : tr("Hide track"));
+  if (audio) {
+    mute_button_->setText(tr("M"));
+  }
   mute_button_->setChecked(track->IsMuted());
   UpdateMuteButton(track->IsMuted());
   connect(mute_button_, &QPushButton::toggled, track_, &Track::SetMuted);
   connect(mute_button_, &QPushButton::toggled, this, &TrackViewItem::UpdateMuteButton);
   layout->addWidget(mute_button_);
-
-  /*solo_button_ = CreateMSLButton(tr("S"), Qt::yellow);
-  layout->addWidget(solo_button_);*/
-
-  lock_button_ = CreateMSLButton(Qt::gray);
-  lock_button_->setChecked(track->IsLocked());
-  UpdateLockButton(track->IsLocked());
-  connect(lock_button_, &QPushButton::toggled, track_, &Track::SetLocked);
-  connect(lock_button_, &QPushButton::toggled, this, &TrackViewItem::UpdateLockButton);
-  layout->addWidget(lock_button_);
 
   setMinimumHeight(mute_button_->height());
   setContextMenuPolicy(Qt::CustomContextMenu);
@@ -86,7 +94,9 @@ QPushButton *TrackViewItem::CreateMSLButton(const QColor& checked_color) const
   QPushButton* button = new QPushButton();
   button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
   button->setCheckable(true);
-  button->setStyleSheet(QStringLiteral("QPushButton::checked { background: %1; }").arg(checked_color.name()));
+  button->setStyleSheet(QStringLiteral("QPushButton { border: none; border-radius: 3px; background: transparent; font-weight: bold; }"
+                                      "QPushButton:hover { background: rgba(255, 255, 255, 22); }"
+                                      "QPushButton:checked { background: %1; color: white; }").arg(checked_color.name()));
 
   int size = button->sizeHint().height();
   size = qRound(size * 0.75);
@@ -125,7 +135,22 @@ void TrackViewItem::LineEditCancelled()
 
 void TrackViewItem::UpdateLabel()
 {
-  label_->setText(track_->GetLabelOrName());
+  // Short "V1" / "A1" unless the user named the track; full name in the tooltip
+  QString prefix = track_->type() == Track::kVideo ? QStringLiteral("V")
+                 : track_->type() == Track::kAudio ? QStringLiteral("A") : QStringLiteral("S");
+  label_->setText(track_->GetLabel().isEmpty() ? prefix + QString::number(track_->Index() + 1) : track_->GetLabel());
+  label_->setToolTip(track_->GetLabelOrName());
+}
+
+void TrackViewItem::paintEvent(QPaintEvent *e)
+{
+  QWidget::paintEvent(e);
+
+  // Track-type colour strip: blue video, green audio, amber subtitles
+  QColor c = track_->type() == Track::kVideo ? QColor(0x4F, 0x7C, 0xFF)
+           : track_->type() == Track::kAudio ? QColor(0x3C, 0xBF, 0x7A) : QColor(0xE6, 0xB4, 0x50);
+  QPainter p(this);
+  p.fillRect(QRect(0, 1, fontMetrics().height() / 4, height() - 2), c);
 }
 
 void TrackViewItem::ShowContextMenu(const QPoint &p)
@@ -179,7 +204,9 @@ void TrackViewItem::DeleteAllEmptyTracks()
 
 void TrackViewItem::UpdateMuteButton(bool e)
 {
-  mute_button_->setIcon(e ? icon::EyeClosed : icon::EyeOpened);
+  if (track_->type() != Track::kAudio) {
+    mute_button_->setIcon(e ? icon::EyeClosed : icon::EyeOpened);
+  }
 }
 
 void TrackViewItem::UpdateLockButton(bool e)

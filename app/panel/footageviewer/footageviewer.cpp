@@ -19,6 +19,7 @@
 ***/
 
 #include "footageviewer.h"
+#include "ui/icons/icons.h"
 
 namespace olive {
 
@@ -30,6 +31,7 @@ FootageViewerPanel::FootageViewerPanel() :
   // Set ViewerWidget as the central widget
   FootageViewerWidget* fvw = new FootageViewerWidget(this);
   SetViewerWidget(fvw);
+  fvw->SetEmptyState(icon::Video, tr("Drag & drop footage here"), tr("or double-click a clip in the Project panel"));
 
   // Set strings
   Retranslate();

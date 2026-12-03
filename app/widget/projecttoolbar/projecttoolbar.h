@@ -59,6 +59,8 @@ signals:
   void NewClicked();
   void OpenClicked();
   void SaveClicked();
+  void ImportClicked();
+  void NewBinClicked();
 
   void SearchChanged(const QString&);
 
@@ -73,6 +75,9 @@ private:
   QPushButton* save_button_;
 
   QLineEdit* search_field_;
+
+  QPushButton* new_bin_button_;
+  QPushButton* import_button_;
 
   QPushButton* tree_button_;
   QPushButton* list_button_;

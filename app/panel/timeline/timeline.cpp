@@ -24,7 +24,13 @@
 #include "panel/project/footagemanagementpanel.h"
 #include "widget/toolbar/toolbar.h"
 
+#include <QPushButton>
+#include <QSignalBlocker>
+#include <QSlider>
 #include <QVBoxLayout>
+#include <cmath>
+
+#include "ui/icons/icons.h"
 
 namespace olive {
 
@@ -36,14 +42,51 @@ TimelinePanel::TimelinePanel(const QString &name) :
 
   // Tools as a slim strip above the timeline, like Resolve's edit page (the Tools panel is
   // still in the Window menu for anyone who wants it floating)
-  Toolbar *tools = new Toolbar(tw);
-  tools->setObjectName(QStringLiteral("TimelineToolStrip"));
-  tools->setAttribute(Qt::WA_StyledBackground);
+  QWidget *strip = new QWidget(tw);
+  strip->setObjectName(QStringLiteral("TimelineToolStrip"));
+  strip->setAttribute(Qt::WA_StyledBackground);
+  QHBoxLayout *strip_layout = new QHBoxLayout(strip);
+  strip_layout->setContentsMargins(0, 0, 4, 0);
+  strip_layout->setSpacing(2);
+
+  Toolbar *tools = new Toolbar(strip);
   tools->ConnectToCore();
   // One row: the flow layout's own minimum (sizeHint() would stack every tool vertically,
   // since Qt asks a height-for-width layout for its height at a single button's width)
   tools->setFixedHeight(tools->layout()->minimumSize().height());
-  static_cast<QVBoxLayout*>(tw->layout())->insertWidget(0, tools);
+  strip_layout->addWidget(tools, 1);
+
+  // Zoom: - [slider] +, like Resolve/Premiere. Log scale between 0.5 and 4000 px per second.
+  const double kMinZoom = 0.5, kMaxZoom = 4000.0;
+  auto to_slider = [=](double scale) {
+    return qRound(1000.0 * std::log(qBound(kMinZoom, scale, kMaxZoom) / kMinZoom) / std::log(kMaxZoom / kMinZoom));
+  };
+  QPushButton *zoom_out = new QPushButton(strip);
+  zoom_out->setIcon(icon::ZoomOut);
+  zoom_out->setToolTip(tr("Zoom Out (-)"));
+  connect(zoom_out, &QPushButton::clicked, tw, &TimeBasedWidget::ZoomOut);
+  QSlider *zoom = new QSlider(Qt::Horizontal, strip);
+  zoom->setRange(0, 1000);
+  zoom->setFixedWidth(fontMetrics().height() * 7);
+  zoom->setToolTip(tr("Timeline zoom"));
+  zoom->setValue(to_slider(tw->GetScale()));
+  connect(zoom, &QSlider::valueChanged, tw, [=](int v) {
+    tw->SetScaleAndCenterOnPlayhead(kMinZoom * std::pow(kMaxZoom / kMinZoom, v / 1000.0));
+  });
+  connect(tw, &TimeBasedWidget::ScaleChanged, zoom, [=](double scale) {
+    QSignalBlocker block(zoom);
+    zoom->setValue(to_slider(scale));
+  });
+  QPushButton *zoom_in = new QPushButton(strip);
+  zoom_in->setIcon(icon::ZoomIn);
+  zoom_in->setToolTip(tr("Zoom In (=)"));
+  connect(zoom_in, &QPushButton::clicked, tw, &TimeBasedWidget::ZoomIn);
+  strip_layout->addWidget(zoom_out);
+  strip_layout->addWidget(zoom);
+  strip_layout->addWidget(zoom_in);
+
+  strip->setFixedHeight(tools->height());
+  static_cast<QVBoxLayout*>(tw->layout())->insertWidget(0, strip);
 
   Retranslate();
 

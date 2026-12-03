@@ -42,6 +42,9 @@ public:
 signals:
   void AboutToDeleteTrack(Track *track);
 
+protected:
+  void paintEvent(QPaintEvent *e) override;
+
 private:
   QPushButton* CreateMSLButton(const QColor &checked_color) const;
 

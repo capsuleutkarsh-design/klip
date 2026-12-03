@@ -30,6 +30,7 @@
 #include "node/output/viewer/viewer.h"
 #include "node/project/serializer/serializer.h"
 #include "timeline/timelinecommon.h"
+#include "ui/emptystate.h"
 #include "timelineandtrackview.h"
 #include "widget/slider/rationalslider.h"
 #include "widget/timebased/timebasedwidget.h"
@@ -353,6 +354,8 @@ private:
 
   QSplitter* view_splitter_;
 
+  EmptyStateOverlay *empty_state_;
+
   MultiUndoCommand *subtitle_show_command_;
   Track *subtitle_tentative_track_;
 
@@ -418,6 +421,7 @@ private:
   void DropEffect(TimelineViewMouseEvent* event);
 
 private slots:
+  void UpdateEmptyState();
 
   void AddBlock(Block* block);
   void RemoveBlock(Block *blocks);

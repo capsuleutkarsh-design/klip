@@ -294,6 +294,8 @@ void TimeBasedWidget::ScaleChangedEvent(const double &scale)
   ruler_->SetScale(scale);
   scrollbar_->SetScale(scale);
 
+  emit ScaleChanged(scale);
+
   UpdateMaximumScroll();
 
   QMetaObject::invokeMethod(this, &TimeBasedWidget::SendCatchUpScrollEvent, Qt::QueuedConnection);
