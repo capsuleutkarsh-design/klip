@@ -8,6 +8,35 @@ KLIP Video Editor is a free, open source non-linear video editor for VFX work.
 [GNU GPL v3](LICENSE). Modified by Utkarsh, 2026. KLIP Video Editor is an independent fork and is not affiliated with or
 endorsed by the Olive Team. Its source code is available under the same GPL v3 license.
 
+## Download
+
+Get the latest version from **[Releases](https://github.com/capsuleutkarsh-design/klip/releases/latest)**:
+
+- **Windows 10 or 11 (64-bit):** `KLIP-Video-Editor-Setup-<version>.exe`
+
+Run the setup and follow the steps (install for everyone or just you, optional desktop shortcut, `.ove` files open
+with KLIP). `SHA256SUMS.txt` in the release has the checksum. Website: https://capsuleutkarsh-design.github.io/klip/
+
+KLIP is in beta. Save your work often.
+
+## Screenshots
+
+**Editing**
+
+![KLIP: editing](screenshots/editing.webp)
+
+**Effects panel**
+
+![KLIP: effects](screenshots/effects.webp)
+
+**Color, with scopes**
+
+![KLIP: color](screenshots/color.webp)
+
+**Compositing with nodes**
+
+![KLIP: compositing](screenshots/compositing.webp)
+
 ## Changes from Olive
 - Renamed to KLIP Video Editor (app name, window title, `klip.exe`, About box). Earlier name: Prismatte.
 - **Transitions pack** (11 new, each with settings and an audio crossfade): Wipe, Slide (push / slide in /
@@ -26,7 +55,7 @@ endorsed by the Olive Team. Its source code is available under the same GPL v3 l
   (Video Transitions, Video Effects by category, Audio Effects), live search, descriptions on hover.
   Double-click applies to the selected clips; drag an effect onto a clip, or a transition onto either
   end of a clip.
-- **Workspaces** (Premiere-style bar under the menus, Window > Workspaces, Alt+Shift+1-5): Editing,
+- **Workspaces** (Resolve-style page bar along the bottom, Window > Workspaces, Alt+Shift+1-5): Editing,
   Effects (Effect Controls + curves, Effects column), Color (scopes + Effect Controls column), Audio (wide
   meters), Compositing (large Node Editor). Window > Reset to Default Layout = Editing.
 - **Built-in export presets**: YouTube 1080p, YouTube 4K, Vertical 9:16 (Reels / TikTok / Shorts, cropped to
