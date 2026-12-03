@@ -31,7 +31,7 @@ CollapseButton::CollapseButton(QWidget *parent) :
   setStyleSheet("border: none; background: none;");
   setCheckable(true);
   setChecked(true);
-  setIconSize(QSize(fontMetrics().height()/2, fontMetrics().height()/2));
+  setIconSize(QSize(fontMetrics().height()*3/4, fontMetrics().height()*3/4));
 
   connect(this, &CollapseButton::toggled, this, &CollapseButton::UpdateIcon);
 

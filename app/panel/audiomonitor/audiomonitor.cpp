@@ -31,6 +31,10 @@ AudioMonitorPanel::AudioMonitorPanel() :
 {
   audio_monitor_ = new AudioMonitor(this);
 
+  // Wide enough for both channels, the dB scale and the tab title (KDDockWidgets takes the
+  // minimum from the panel's content widget)
+  audio_monitor_->setMinimumWidth(fontMetrics().height() * 6);
+
   SetWidgetWithPadding(audio_monitor_);
 
   Retranslate();
@@ -38,7 +42,7 @@ AudioMonitorPanel::AudioMonitorPanel() :
 
 void AudioMonitorPanel::Retranslate()
 {
-  SetTitle(tr("Audio Monitor"));
+  SetTitle(tr("Meters"));
 }
 
 }

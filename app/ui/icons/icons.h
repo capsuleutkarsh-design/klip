@@ -68,6 +68,7 @@ extern QIcon Image;
 
 // Node Icons
 extern QIcon MiniMap;
+extern QIcon AddTransition;
 extern QIcon PageEdit;
 extern QIcon PageEffects;
 extern QIcon PageColor;

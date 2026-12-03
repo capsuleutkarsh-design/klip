@@ -27,6 +27,8 @@ set(OLIVE_RESOURCES
 set(OLIVE_SOURCES
   ${OLIVE_SOURCES}
   ui/colorcoding.cpp
+  ui/darktitlebars.cpp
+  ui/darktitlebars.h
   ui/colorcoding.h
   ui/humanstrings.cpp
   ui/humanstrings.h

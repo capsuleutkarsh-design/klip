@@ -73,11 +73,11 @@ const Track::Type& Track::type() const
 QString Track::Name() const
 {
   if (track_type_ == Track::kVideo) {
-    return tr("Video Track %1").arg(index_);
+    return tr("Video %1").arg(index_ + 1);
   } else if (track_type_ == Track::kAudio) {
-    return tr("Audio Track %1").arg(index_);
+    return tr("Audio %1").arg(index_ + 1);
   } else if (track_type_ == Track::kSubtitle) {
-    return tr("Subtitle Track %1").arg(index_);
+    return tr("Subtitle %1").arg(index_ + 1);
   }
 
   return tr("Track");

@@ -20,6 +20,8 @@
 
 #include "projectexplorertreeview.h"
 
+#include <QHeaderView>
+
 #include <QMouseEvent>
 
 namespace olive {
@@ -27,6 +29,13 @@ namespace olive {
 ProjectExplorerTreeView::ProjectExplorerTreeView(QWidget *parent) :
   QTreeView(parent)
 {
+  // KLIP: names get the room; dates are secondary
+  connect(header(), &QHeaderView::sectionCountChanged, this, [this](int, int count) {
+    if (count > 0) {
+      header()->resizeSection(0, fontMetrics().height() * 14);
+    }
+  });
+
   // Set selection mode (allows multiple item selection)
   setSelectionMode(QAbstractItemView::ExtendedSelection);
 

@@ -267,6 +267,9 @@ int main(int argc, char *argv[])
 
   QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
+  // KLIP: no "What's This?" button in dialog title bars
+  QCoreApplication::setAttribute(Qt::AA_DisableWindowContextHelpButton);
+
   // Create application instance
   std::unique_ptr<QCoreApplication> a;
 

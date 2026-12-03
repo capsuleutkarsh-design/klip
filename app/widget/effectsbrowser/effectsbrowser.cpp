@@ -179,7 +179,7 @@ void EffectsBrowser::Populate()
     QTreeWidgetItem *item = new QTreeWidgetItem(parent, {n->Name()});
     item->setData(0, Qt::UserRole, n->id());
     item->setToolTip(0, n->Description());
-    item->setIcon(0, transition ? icon::ToolTransition : icon::AddEffect);
+    item->setIcon(0, transition ? icon::AddTransition : icon::AddEffect);
     item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled);
   }
 

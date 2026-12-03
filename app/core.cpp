@@ -43,6 +43,7 @@
 
 #include <QPainter>
 #include <QTabBar>
+#include "ui/darktitlebars.h"
 #include <kddockwidgets/FrameworkWidgetFactory.h>
 #include <kddockwidgets/private/widgets/FrameWidget_p.h>
 #include "dialog/about/about.h"
@@ -799,6 +800,8 @@ void Core::StartGUI(bool full_screen)
   // KLIP: panels sit on dark seams (the separators are themed in style.css) instead of
   // KDDockWidgets' light-grey rounded frame outlines
   config.setFrameworkWidgetFactory(new KlipDockWidgetFactory());
+
+  InstallDarkTitleBars();
   config.setAbsoluteWidgetMinSize(QSize(1, 1));
 
   // Create main window and open it

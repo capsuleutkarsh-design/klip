@@ -78,9 +78,11 @@ void NodeParamViewItemTitleBar::paintEvent(QPaintEvent *event)
   if (draw_border_) {
     QPainter p(this);
 
-    // Draw bottom border using text color
+    // Draw bottom border: a faint version of the text color
     int bottom = height() - 1;
-    p.setPen(palette().text().color());
+    QColor line = palette().text().color();
+    line.setAlpha(40);
+    p.setPen(line);
     p.drawLine(0, bottom, width(), bottom);
   }
 }

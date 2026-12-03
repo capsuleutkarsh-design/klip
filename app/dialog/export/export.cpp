@@ -194,6 +194,8 @@ ExportDialog::ExportDialog(ViewerOutput *viewer_node, bool stills_only_mode, QWi
   btn_layout->addStretch();
 
   QPushButton *export_btn = new QPushButton(tr("Export"));
+  file_browse_btn->setAutoDefault(false);
+  preset_save_btn->setAutoDefault(false);
   btn_layout->addWidget(export_btn);
   connect(export_btn, &QPushButton::clicked, this, &ExportDialog::StartExport);
 
@@ -205,6 +207,9 @@ ExportDialog::ExportDialog(ViewerOutput *viewer_node, bool stills_only_mode, QWi
 
   splitter->addWidget(preferences_area_);
 
+  // Now that the button belongs to the dialog, make Export the default (Enter) button
+  export_btn->setDefault(true);
+
   QWidget* preview_area = new QWidget();
   QVBoxLayout* preview_layout = new QVBoxLayout(preview_area);
   preview_layout->addWidget(new QLabel(tr("Preview")));
@@ -214,8 +219,11 @@ ExportDialog::ExportDialog(ViewerOutput *viewer_node, bool stills_only_mode, QWi
   preview_layout->addWidget(preview_viewer_);
   splitter->addWidget(preview_area);
 
-  // Prioritize preview area
-  splitter->setSizes({1, 99999});
+  // Settings get a readable width; the preview takes the rest
+  splitter->setSizes({fontMetrics().height() * 30, 99999});
+
+  setWindowTitle(tr("Export"));
+  resize(fontMetrics().height() * 75, fontMetrics().height() * 46);
 
   // Set default filename
   SetDefaultFilename();

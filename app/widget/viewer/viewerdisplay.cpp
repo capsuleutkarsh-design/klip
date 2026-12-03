@@ -371,7 +371,8 @@ bool ViewerDisplayWidget::eventFilter(QObject *o, QEvent *e)
 void ViewerDisplayWidget::OnPaint()
 {
   // Clear background to empty
-  QColor bg_color = show_widget_background_ ? palette().window().color() : Qt::black;
+  // KLIP: near-black surround (a shade below the panel colour) so the picture stands out
+  QColor bg_color = show_widget_background_ ? palette().window().color().darker(160) : Qt::black;
   renderer()->ClearDestination(nullptr, bg_color.redF(), bg_color.greenF(), bg_color.blueF());
 
   // We only draw if we have a pipeline

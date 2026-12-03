@@ -20,6 +20,8 @@
 
 #include "mainmenu.h"
 
+#include "ui/icons/icons.h"
+
 #include <QActionGroup>
 #include <QDesktopServices>
 #include <QEvent>
@@ -274,6 +276,21 @@ MainMenu::MainMenu(MainWindow *parent) :
   MenuShared::instance()->AddItemsForAddableObjectsMenu(tools_add_item_menu_);
 
   tools_menu_->addSeparator();
+
+  // KLIP: same icons as the tool strip
+  tools_pointer_item_->setIcon(icon::ToolPointer);
+  tools_trackselect_item_->setIcon(icon::ToolTrackSelect);
+  tools_edit_item_->setIcon(icon::ToolEdit);
+  tools_ripple_item_->setIcon(icon::ToolRipple);
+  tools_rolling_item_->setIcon(icon::ToolRolling);
+  tools_razor_item_->setIcon(icon::ToolRazor);
+  tools_slip_item_->setIcon(icon::ToolSlip);
+  tools_slide_item_->setIcon(icon::ToolSlide);
+  tools_hand_item_->setIcon(icon::ToolHand);
+  tools_zoom_item_->setIcon(icon::ZoomIn);
+  tools_transition_item_->setIcon(icon::AddTransition);
+  tools_add_item_->setIcon(icon::Add);
+  tools_record_item_->setIcon(icon::Record);
 
   tools_snapping_item_ = tools_menu_->AddItem("snapping", Core::instance(), &Core::SetSnapping, tr("S"));
   tools_snapping_item_->setCheckable(true);

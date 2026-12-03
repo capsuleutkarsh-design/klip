@@ -62,6 +62,7 @@ QIcon icon::Video;
 QIcon icon::Audio;
 QIcon icon::Image;
 QIcon icon::MiniMap;
+QIcon icon::AddTransition;
 QIcon icon::PageEdit;
 QIcon icon::PageEffects;
 QIcon icon::PageColor;
@@ -180,6 +181,7 @@ void icon::LoadAll(const QString& theme)
   Pencil = Create(theme, "text-edit");
 
   // KLIP page bar (workspaces); themes without these just show text
+  AddTransition = Create(theme, "add-transition");
   PageEdit = Create(theme, "page-edit");
   PageEffects = Create(theme, "page-effects");
   PageColor = Create(theme, "page-color");

@@ -41,10 +41,7 @@ SliderLabel::SliderLabel(QWidget *parent) :
   // Use highlight color as font color
   setForegroundRole(QPalette::Link);
 
-  // Set underlined
-  QFont f = font();
-  f.setUnderline(true);
-  setFont(f);
+  // KLIP: no link-style underline; the theme draws value fields as small boxes
 
   // Allow users to tab to this widget
   setFocusPolicy(Qt::TabFocus);

@@ -40,6 +40,9 @@ TimelinePanel::TimelinePanel(const QString &name) :
   tools->setObjectName(QStringLiteral("TimelineToolStrip"));
   tools->setAttribute(Qt::WA_StyledBackground);
   tools->ConnectToCore();
+  // One row: the flow layout's own minimum (sizeHint() would stack every tool vertically,
+  // since Qt asks a height-for-width layout for its height at a single button's width)
+  tools->setFixedHeight(tools->layout()->minimumSize().height());
   static_cast<QVBoxLayout*>(tw->layout())->insertWidget(0, tools);
 
   Retranslate();

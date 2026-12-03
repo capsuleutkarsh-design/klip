@@ -162,7 +162,7 @@ void MainWindow::LoadLayout(const MainWindowLayoutInfo &info)
   }
 
   const QByteArray state = qUncompress(info.state());
-  KDDockWidgets::LayoutSaver().restoreLayout(state);
+  KDDockWidgets::LayoutSaver(KDDockWidgets::RestoreOption_RelativeToMainWindow).restoreLayout(state);
 
   for (QAction *a : qAsConst(workspace_actions_)) {
     a->setChecked(false);
@@ -531,7 +531,8 @@ void MainWindow::TimelinePanelSelectionChanged(const QVector<Block *> &blocks)
 
 void MainWindow::ShowWelcomeDialog()
 {
-  if (OLIVE_CONFIG("ShowWelcomeDialog").toBool()) {
+  // KLIP: not when KLIP was opened with a project file (double-clicked .ove, File > Open)
+  if (OLIVE_CONFIG("ShowWelcomeDialog").toBool() && Core::instance()->core_params().startup_project().isEmpty()) {
     AboutDialog ad(true, this);
     ad.exec();
   }
@@ -980,10 +981,11 @@ void MainWindow::ApplyWorkspace(int workspace)
   }
   for (auto it = timeline_panels_.cbegin(); it != timeline_panels_.cend(); it++) {
     auto p = *it;
-    if (p != timeline_panels_.first()) {
-      p->addDockWidgetAsTab(p);
+    if (p != timeline) {
+      timeline->addDockWidgetAsTab(p);
     }
   }
+  timeline->raise();
 
   // Set to unmaximized panels
   premaximized_state_.clear();
