@@ -1085,7 +1085,15 @@ void ViewerWidget::UpdateMinimumScale()
     // Avoids divide by zero
     SetMinimumScale(0);
   } else {
-    SetMinimumScale(static_cast<double>(ruler()->width()) / GetConnectedNode()->GetLength().toDouble());
+    const double fit = static_cast<double>(ruler()->width()) / GetConnectedNode()->GetLength().toDouble();
+    SetMinimumScale(fit);
+
+    // KLIP: like Premiere's Program monitor, the viewer's time bar always shows the whole
+    // sequence (refit whenever the length or the panel width changes)
+    if (fit > 0) {
+      SetScale(fit);
+      scrollbar()->setValue(0);
+    }
   }
 }
 
