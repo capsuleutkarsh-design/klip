@@ -41,6 +41,9 @@ TrackView::TrackView(Qt::Alignment vertical_alignment, QWidget *parent) :
   setWidget(central);
   setWidgetResizable(true);
 
+  // KLIP: always room for the track name plus the lock and mute/visibility buttons
+  setMinimumWidth(fontMetrics().height() * 8);
+
   QVBoxLayout* layout = new QVBoxLayout(central);
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
